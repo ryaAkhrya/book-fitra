@@ -102,26 +102,25 @@
     return sample(function (t, e) { return { transform: 'translateX(' + r2(fromPct + (toPct - fromPct) * e) + '%)' }; });
   }
   var EASE_SOFT = 'cubic-bezier(.2,.7,.2,1)';
-  var STORE_KEY = 'buku-cerita-pembatas-v2';
 
   var book = $('#book'), desk = $('#desk'), source = $('#pages');
   var slotL = $('#slot-left'), slotR = $('#slot-right');
   var leaf = $('#leaf'), leafF = $('#leaf-front'), leafB = $('#leaf-back'), cast = $('#cast');
   var cover = $('#cover'), coverBackPage = $('#cover-back-page');
-  var ribbon = $('#ribbon'), tabsEl = $('#tabs'), openBtn = $('#btn-open');
-  var prevBtn = $('#btn-prev'), nextBtn = $('#btn-next'), tocBtn = $('#btn-toc'), markBtn = $('#btn-mark');
-  var gotoMarkBtn = $('#btn-goto-mark'), closeBtn = $('#btn-close');
+  var tabsEl = $('#tabs'), openBtn = $('#btn-open');
+  var prevBtn = $('#btn-prev'), nextBtn = $('#btn-next'), tocBtn = $('#btn-toc');
+  var closeBtn = $('#btn-close');
   var cornerPrev = $('#corner-prev'), cornerNext = $('#corner-next');
   var bandPage = $('#band-page'), bandChapter = $('#band-chapter'), bandDot = $('#band-dot'), announcer = $('#announcer');
   var stackL = $('.stack-l'), stackR = $('.stack-r');
 
-  var state = { open: false, busy: false, cur: 0, mode: '', answer: null, mark: null, markAnchor: null, found: {} };
+  var state = { open: false, busy: false, cur: 0, mode: '', found: {} };
 
   // Page-dependent data, rebuilt whenever the pages are laid out again.
-  var pages = [], LAST = 0, LOCK_FROM = 0, endingPage = null, chapters = [], discoveryBtns = [];
+  var pages = [], LAST = 0, chapters = [], discoveryBtns = [];
 
   /* ---------- util ---------- */
-  function maxPage() { return state.answer ? LAST : LOCK_FROM - 1; }
+  function maxPage() { return LAST; }
   function leftOf(i) { return i - (i % 2); }
   function key() { return state.mode === 'spread' ? leftOf(state.cur) : state.cur; }
   function visible() {
@@ -175,8 +174,7 @@
         i: i, name: p.getAttribute('data-tab'),
         short: p.getAttribute('data-tab-short') || p.getAttribute('data-tab'),
         mini: p.getAttribute('data-tab-mini') || '',
-        color: p.getAttribute('data-tab-color'), ink: p.getAttribute('data-tab-ink'),
-        locked: p.hasAttribute('data-locked')
+        color: p.getAttribute('data-tab-color'), ink: p.getAttribute('data-tab-ink')
       });
     });
     tabsEl.style.setProperty('--n', String(chapters.length));
@@ -200,13 +198,9 @@
     var last = state.mode === 'spread' ? Math.min(k + 1, LAST) : k;
     var cur = chapterOf(last);
     chapters.forEach(function (c, idx) {
-      var locked = c.locked && !state.answer;
-      c.btn.classList.toggle('is-locked', locked);
-      c.btn.tabIndex = locked ? -1 : 0;
-      if (locked) c.btn.setAttribute('aria-hidden', 'true'); else c.btn.removeAttribute('aria-hidden');
       var side = state.mode === 'spread' && c.i <= k ? 'left' : 'right';
       var old = c.btn.getAttribute('data-side');
-      if (animate && old && old !== side && state.mode === 'spread' && !reduce() && !locked) {
+      if (animate && old && old !== side && state.mode === 'spread' && !reduce()) {
         var inOld = old === 'right' ? -36 : 36, inNew = side === 'right' ? -36 : 36;
         var a1 = c.btn.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(' + inOld + 'px)', opacity: 0 }], { duration: 260, easing: 'cubic-bezier(.5,0,.75,0)', delay: idx * 25 });
         a1.onfinish = function () {
@@ -238,6 +232,15 @@
     $$('.draw', p).forEach(function (path) {
       path.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 1300, delay: startDelay + 260, easing: 'cubic-bezier(.4,.1,.2,1)', fill: 'backwards' });
     });
+    // Foto bulat di peta Prologue: muncul pelan-pelan setelah jalurnya tergambar, sedikit memantul.
+    $$('.map-pop', p).forEach(function (pop, i) {
+      pop.animate([
+        { opacity: 0, transform: 'translate(-50%, -50%) scale(0) rotate(-24deg)' },
+        { opacity: 1, transform: 'translate(-50%, -50%) scale(1.18) rotate(8deg)', offset: .55 },
+        { opacity: 1, transform: 'translate(-50%, -50%) scale(.92) rotate(-4deg)', offset: .78 },
+        { opacity: 1, transform: 'translate(-50%, -50%) scale(1) rotate(0deg)' }
+      ], { duration: 1100, delay: startDelay + 700 + i * 650, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'backwards' });
+    });
     $$('.develop', p).forEach(function (ph, i) {
       ph.animate([{ filter: 'saturate(.1) brightness(1.5) blur(2px)', opacity: .5 }, { filter: 'saturate(1) brightness(1) blur(0px)', opacity: 1 }], { duration: 650, delay: startDelay + 300 + i * 120, easing: 'ease-out', fill: 'backwards' });
     });
@@ -255,7 +258,7 @@
     visible().forEach(function (i) { pages[i].classList.add('has-shown'); });
   }
 
-  /** Lays the pages out again (new screen size or mode) and restores position, mark and answer. */
+  /** Lays the pages out again (new screen size or mode) and restores the reading position. */
   var layoutSig = '';
   function currentSig() {
     // Layout size, not the on-screen box: the floating/tilting book must not count as a resize.
@@ -270,18 +273,11 @@
 
     pages = $$('.page', source);
     LAST = pages.length - 1;
-    LOCK_FROM = pages.findIndex(function (p) { return p.hasAttribute('data-locked'); });
-    if (LOCK_FROM < 0) LOCK_FROM = LAST + 1;
-    endingPage = $('.page-ending', source);
     discoveryBtns = $$('[data-discovery]', source);
     buildTabs();
     setSides();
     discoveryBtns.forEach(function (b) { setDiscovery(b, false, true); });
-    showEnding(state.answer);
-    fillToday();
 
-    var markIdx = pageForAnchor(state.markAnchor);
-    state.mark = markIdx >= 0 && markIdx <= maxPage() ? markIdx : null;
     if (state.open) {
       var ci = pageForAnchor(curAnchor);
       state.cur = Math.max(0, Math.min(ci < 0 ? 0 : ci, maxPage()));
@@ -289,7 +285,6 @@
     } else {
       placeClosed();
     }
-    updateFound();
     update();
   }
   function relayoutIfNeeded() {
@@ -330,33 +325,11 @@
     cornerPrev.classList.toggle('is-off', !canPrev());
     cornerNext.classList.toggle('is-off', !canNext());
 
-    var marked = state.mark != null && vis.indexOf(state.mark) >= 0;
-    markBtn.setAttribute('aria-pressed', marked ? 'true' : 'false');
-    markBtn.setAttribute('aria-label', marked ? 'Lepas pita pembatas dari halaman ini' : 'Tandai halaman ini dengan pita pembatas');
-    var showGoto = state.mark != null && !marked && state.mark <= maxPage();
-    gotoMarkBtn.disabled = !showGoto;
-    gotoMarkBtn.textContent = showGoto ? 'Ke pembatas, ' + pageName(state.mark) : 'Ke pembatas';
-    gotoMarkBtn.setAttribute('aria-label', showGoto ? 'Buka halaman bertanda pembatas, ' + pageName(state.mark) : 'Belum ada halaman lain yang ditandai');
-
     stackR.style.setProperty('--stack', (1 + Math.round(7 * (LAST - last) / LAST)) + 'px');
     stackL.style.setProperty('--stack', (1 + Math.round(7 * vis[0] / LAST)) + 'px');
 
     layoutTabs();
-    updateRibbon();
-    updateToc();
   }
-  function updateRibbon() {
-    ribbon.className = 'ribbon';
-    if (state.mark == null || !state.open || state.busy) return;
-    if (visible().indexOf(state.mark) >= 0) ribbon.classList.add('is-on', state.mode === 'spread' ? (state.mark % 2 ? 'on-right' : 'on-left') : 'on-single');
-  }
-  function updateToc() {
-    $$('[data-needs-answer]').forEach(function (b) { b.disabled = !state.answer; var l = $('.toc-lock', b); if (l) l.hidden = !!state.answer; });
-    var tm = $('#toc-mark');
-    if (tm) tm.hidden = state.mark == null || state.mark > maxPage() || (state.open && visible().indexOf(state.mark) >= 0);
-    $$('.js-mark-page').forEach(function (el) { el.textContent = state.mark != null ? pageName(state.mark) : ''; });
-  }
-
   /* ---------- buka & tutup buku ---------- */
   function openBook() {
     if (state.busy || state.open) return;
@@ -386,7 +359,6 @@
     if (state.busy || !state.open) return;
     state.busy = true;
     closeLetter(true);
-    ribbon.className = 'ribbon';
     var anims = [];
     var finish = function () {
       resetStory();
@@ -452,7 +424,6 @@
     };
 
     state.busy = true;
-    ribbon.className = 'ribbon';
     if (reduce()) { finish(); return true; }
 
     // Angles: forward turns swing the page from 0° to -180° over the spine; turning back
@@ -509,33 +480,13 @@
   cornerNext.addEventListener('click', next);
   tocBtn.addEventListener('click', function () { goTo(1, { chapter: true, focus: true }); });
 
-  /* ---------- pita pembatas ---------- */
-  try {
-    var saved = window.localStorage.getItem(STORE_KEY);
-    if (saved) state.markAnchor = saved;
-  } catch (e) {}
-  function saveMark() {
-    state.markAnchor = state.mark != null ? anchorOf(state.mark) : null;
-    try { if (!state.markAnchor) window.localStorage.removeItem(STORE_KEY); else window.localStorage.setItem(STORE_KEY, state.markAnchor); } catch (e) {}
-  }
-  markBtn.addEventListener('click', function () {
-    if (!state.open || state.busy) return;
-    var vis = visible();
-    if (state.mark != null && vis.indexOf(state.mark) >= 0) { state.mark = null; announce('Pita pembatas dilepas.'); }
-    else { state.mark = vis[vis.length - 1]; announce('Pita pembatas dipasang di ' + pageName(state.mark) + '.'); }
-    saveMark(); update();
-  });
-  function gotoMark() { if (state.mark != null) goTo(state.mark, { chapter: true, focus: true }); }
-  gotoMarkBtn.addEventListener('click', gotoMark);
-
   /* ---------- tombol di dalam halaman ---------- */
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('button') : null;
     if (!t || !book.contains(t) || !t.closest('.page')) return;
     if (t.hasAttribute('data-goto')) { goTo(+t.getAttribute('data-goto'), { chapter: true, focus: true }); return; }
     var act = t.getAttribute('data-action');
-    if (act === 'goto-mark') gotoMark();
-    else if (act === 'toc') goTo(1, { chapter: true, focus: true });
+    if (act === 'toc') goTo(1, { chapter: true, focus: true });
     else if (act === 'close') closeBook();
     else if (act === 'close-letter') closeLetter();
     else if (t.hasAttribute('data-discovery')) {
@@ -546,15 +497,9 @@
         window.setTimeout(function () { var l = $('#letter-1'); if (l && l.classList.contains('is-open')) focusEl(l); }, 820);
       }
     }
-    else if (t.id === 'answer-yes' || t.id === 'answer-talk') answer(t.id === 'answer-yes' ? 'iya' : 'ngobrol');
   });
 
   /* ---------- kejutan kecil ---------- */
-  function updateFound() {
-    var n = Object.keys(state.found).length;
-    $$('.js-found').forEach(function (el) { el.textContent = String(n); });
-    $$('.js-total').forEach(function (el) { el.textContent = String(discoveryBtns.length); });
-  }
   function setDiscovery(btn, open, silent) {
     var host = btn.closest('.discovery');
     var attr = btn.getAttribute('data-state-attr') || 'aria-expanded';
@@ -565,7 +510,7 @@
     }
     var ctl = btn.getAttribute('aria-controls');
     if (ctl) { var el = document.getElementById(ctl); if (el) el.classList.toggle('is-open', open); }
-    if (open && !silent) { var k = btn.getAttribute('data-discovery'); if (k && !state.found[k]) { state.found[k] = true; updateFound(); } }
+    if (open && !silent) { var k = btn.getAttribute('data-discovery'); if (k) state.found[k] = true; }
   }
   function closeLetter(silent) {
     var env = $$('.envelope').filter(function (x) { return x.getAttribute('aria-expanded') === 'true'; })[0];
@@ -574,70 +519,10 @@
     if (!silent) focusEl(env);
   }
 
-  /* ---------- jawaban ---------- */
-  function showEnding(kind) {
-    $$('.ending').forEach(function (el) { el.classList.toggle('is-open', el.getAttribute('data-ending') === kind); el.classList.remove('is-stamped'); });
-    if (endingPage) { if (kind) endingPage.setAttribute('data-answer', kind); else endingPage.removeAttribute('data-answer'); }
-  }
-  function answer(kind) {
-    if (state.busy) return;
-    state.answer = kind;
-    showEnding(kind);
-    update();
-    goTo(LOCK_FROM, {
-      chapter: true, focus: true,
-      after: function () {
-        if (kind !== 'iya') return;
-        window.setTimeout(function () {
-          var y = $('.ending-yes'); if (y) { y.classList.remove('is-stamped'); void y.offsetWidth; y.classList.add('is-stamped'); }
-          petals();
-        }, 220);
-      }
-    });
-  }
-
-  function fillToday() {
-    try {
-      var today = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date());
-      $$('.js-today').forEach(function (el) { el.textContent = today; });
-    } catch (e) {}
-  }
-
-  var PETAL = ['<svg viewBox="0 0 20 20"><ellipse cx="10" cy="10" rx="5" ry="9" fill="currentColor"/></svg>', '<svg viewBox="0 0 20 20"><path d="M10 17.5S2 12.6 2 7.2C2 4.6 4 2.8 6.3 2.8c1.6 0 2.9.9 3.7 2.2.8-1.3 2.1-2.2 3.7-2.2C16 2.8 18 4.6 18 7.2c0 5.4-8 10.3-8 10.3z" fill="currentColor"/></svg>'];
-  var PETAL_COLORS = ['#E0533A', '#F4CF57', '#C3B2E8', '#A9DEC6', '#F7C9BC'];
-  function petals() {
-    if (reduce()) return;
-    var r = book.getBoundingClientRect();
-    var layer = document.createElement('div');
-    layer.className = 'petals'; layer.setAttribute('aria-hidden', 'true');
-    for (var i = 0; i < 16; i++) {
-      var s = document.createElement('span');
-      s.innerHTML = PETAL[i % 4 === 0 ? 1 : 0];
-      s.style.color = PETAL_COLORS[i % PETAL_COLORS.length];
-      s.style.left = (r.left + 12 + Math.random() * (r.width - 40)) + 'px';
-      var size = 12 + Math.round(Math.random() * 8);
-      s.style.width = size + 'px'; s.style.height = size + 'px';
-      layer.appendChild(s);
-      if (typeof s.animate === 'function') {
-        var dx = (Math.random() - .5) * 120, rot = (Math.random() - .5) * 400;
-        s.animate([
-          { transform: 'translate(0,-4vh) rotate(0deg)', opacity: 0 },
-          { opacity: 1, offset: .15 }, { opacity: 1, offset: .75 },
-          { transform: 'translate(' + dx + 'px,' + (r.bottom * .9) + 'px) rotate(' + rot + 'deg)', opacity: 0 }
-        ], { duration: 2600 + Math.random() * 1200, delay: Math.random() * 500, easing: 'cubic-bezier(.3,.5,.4,1)', fill: 'forwards' });
-      }
-    }
-    document.body.appendChild(layer);
-    window.setTimeout(function () { if (layer.parentNode) layer.parentNode.removeChild(layer); }, 4600);
-  }
-
   function resetStory() {
-    state.answer = null; state.found = {};
+    state.found = {};
     discoveryBtns.forEach(function (b) { setDiscovery(b, false, true); });
-    showEnding(null);
     pages.forEach(function (p) { p.classList.remove('has-shown'); p.scrollTop = 0; });
-    if (state.mark != null && state.mark >= LOCK_FROM) { state.mark = null; saveMark(); }
-    updateFound();
   }
 
   /* ---------- audio opsional ---------- */

@@ -10,12 +10,14 @@
     • Panduan pengisian cerita untuk pemilik konten: CONTENT_NOTES.md
     • Foto ditaruh di folder: assets/story/
     • Tampilan buku & animasi: src/styles/storybook.css, src/js/storyRenderer.js, src/js/storybook.js
+    • Pameran foto (dibuka dari lipatan Chapter II): src/styles/museum.css, src/js/museum.js
   -->
   <script>document.documentElement.classList.replace('no-js', 'js');</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..800,0..100,0..1;1,9..144,300..800,0..100,0..1&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="src/styles/storybook.css">
+  <link rel="stylesheet" href="src/styles/museum.css">
 </head>
 <body>
 
@@ -30,18 +32,18 @@
     <div class="idle-bits" aria-hidden="true">
       <span class="paper" style="--x:8%;--y:14%;--s:12px;--c:#F4CF57;--d:17s;--delay:0s"></span>
       <span class="spark" style="--x:88%;--y:10%;--s:14px;--c:#FBE7A1;--d:15s;--delay:3s"><svg viewBox="0 0 20 20"><path d="M10 0c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z" fill="currentColor"/></svg></span>
-      <span class="paper" style="--x:93%;--y:62%;--s:11px;--c:#C3B2E8;--d:19s;--delay:6s"></span>
-      <span class="spark" style="--x:5%;--y:70%;--s:12px;--c:#A9DEC6;--d:16s;--delay:9s"><svg viewBox="0 0 20 20"><path d="M10 0c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z" fill="currentColor"/></svg></span>
+      <span class="paper" style="--x:93%;--y:62%;--s:11px;--c:#93A8EA;--d:19s;--delay:6s"></span>
+      <span class="spark" style="--x:5%;--y:70%;--s:12px;--c:#B5D0F0;--d:16s;--delay:9s"><svg viewBox="0 0 20 20"><path d="M10 0c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z" fill="currentColor"/></svg></span>
       <span class="paper" style="--x:72%;--y:92%;--s:10px;--c:#F7C9BC;--d:18s;--delay:4.5s"></span>
       <span class="spark" style="--x:22%;--y:94%;--s:11px;--c:#F4CF57;--d:20s;--delay:11s"><svg viewBox="0 0 20 20"><path d="M10 0c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z" fill="currentColor"/></svg></span>
       <span class="paper" style="--x:15%;--y:40%;--s:9px;--c:#A8CBEE;--d:14s;--delay:1.5s"></span>
       <span class="spark" style="--x:80%;--y:34%;--s:10px;--c:#F7C9BC;--d:13s;--delay:7.5s"><svg viewBox="0 0 20 20"><path d="M10 0c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z" fill="currentColor"/></svg></span>
       <span class="petal" style="--x:3%;--y:28%;--s:13px;--c:#E0533A;--d:18s;--delay:2s"><svg viewBox="0 0 20 20"><path d="M10 17.5S2 12.6 2 7.2C2 4.6 4 2.8 6.3 2.8c1.6 0 2.9.9 3.7 2.2.8-1.3 2.1-2.2 3.7-2.2C16 2.8 18 4.6 18 7.2c0 5.4-8 10.3-8 10.3z" fill="currentColor"/></svg></span>
-      <span class="petal" style="--x:95%;--y:84%;--s:12px;--c:#C3B2E8;--d:21s;--delay:5s"><svg viewBox="0 0 20 20"><ellipse cx="10" cy="10" rx="5" ry="9" fill="currentColor"/></svg></span>
+      <span class="petal" style="--x:95%;--y:84%;--s:12px;--c:#93A8EA;--d:21s;--delay:5s"><svg viewBox="0 0 20 20"><ellipse cx="10" cy="10" rx="5" ry="9" fill="currentColor"/></svg></span>
       <span class="spark twinkle" style="--x:50%;--y:4%;--s:9px;--c:#FBE7A1;--d:6s;--delay:0s"><svg viewBox="0 0 20 20"><path d="M10 0c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z" fill="currentColor"/></svg></span>
       <span class="spark twinkle" style="--x:12%;--y:86%;--s:8px;--c:#FBE7A1;--d:5s;--delay:2.2s"><svg viewBox="0 0 20 20"><path d="M10 0c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z" fill="currentColor"/></svg></span>
       <span class="spark twinkle" style="--x:86%;--y:48%;--s:8px;--c:#FBE7A1;--d:7s;--delay:3.6s"><svg viewBox="0 0 20 20"><path d="M10 0c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z" fill="currentColor"/></svg></span>
-      <span class="paper" style="--x:60%;--y:96%;--s:10px;--c:#A9DEC6;--d:16s;--delay:8s"></span>
+      <span class="paper" style="--x:60%;--y:96%;--s:10px;--c:#B5D0F0;--d:16s;--delay:8s"></span>
     </div>
 
     <div class="book" id="book" data-mode="single" data-state="closed">
@@ -52,7 +54,6 @@
       <span class="stack-b" aria-hidden="true"></span>
       <div class="slot slot-left" id="slot-left"></div>
       <div class="slot slot-right" id="slot-right"></div>
-      <span class="ribbon" id="ribbon" aria-hidden="true"><span class="ribbon-strip"></span></span>
       <button class="corner corner-prev" type="button" id="corner-prev" aria-label="Balik ke halaman sebelumnya"><span class="peel" aria-hidden="true"></span></button>
       <button class="corner corner-next" type="button" id="corner-next" aria-label="Balik ke halaman berikutnya"><span class="peel" aria-hidden="true"></span></button>
       <span class="cast" id="cast" aria-hidden="true"></span>
@@ -68,7 +69,7 @@
           <span class="cover-shade" aria-hidden="true"></span>
           <span class="spine-title" id="cover-spine-title" aria-hidden="true">cerita kecil</span>
           <p class="cover-kicker" id="cover-kicker" hidden></p>
-          <h2 class="cover-title" id="cover-title">Dear Agni</h2>
+          <h2 class="cover-title" id="cover-title">Dear<br>Nini</h2>
           <svg class="cover-art" viewBox="0 0 220 60" aria-hidden="true" focusable="false">
             <path d="M6 44C40 20 60 52 96 30s44-18 62-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="6 7" stroke-linecap="round"/>
             <path d="M214 14c-18 18-40 6-56 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="6 7" stroke-linecap="round"/>
@@ -101,11 +102,6 @@
           <span class="band-page" id="band-page">hal. 1</span>
           <span class="band-chapter"><span class="dot" id="band-dot"></span><span class="name" id="band-chapter"></span></span>
         </p>
-        <button class="band-btn" type="button" id="btn-mark" aria-pressed="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h10v18l-5-4-5 4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
-          <span class="band-txt" aria-hidden="true"><span class="when-closed">Tandai</span><span class="when-open">Lepas</span></span>
-        </button>
-        <button class="band-btn band-only-wide" type="button" id="btn-goto-mark" disabled>Ke pembatas</button>
         <button class="band-btn band-only-wide" type="button" id="btn-close" aria-label="Tutup buku">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
           <span class="band-txt" aria-hidden="true">Tutup</span>
@@ -124,5 +120,6 @@
   <script src="src/data/storyContent.js"></script>
   <script src="src/js/storyRenderer.js"></script>
   <script src="src/js/storybook.js"></script>
+  <script src="src/js/museum.js"></script>
 </body>
 </html>

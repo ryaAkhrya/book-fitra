@@ -44,12 +44,11 @@
     mapSvg:
       '<svg viewBox="0 0 300 220" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">' +
       '<defs>' +
-      '<mask id="mask-route-a"><path class="draw" pathLength="1" d="M18 196C56 168 62 204 102 172s42-46 52-62" stroke="#fff" stroke-width="8" fill="none"/></mask>' +
-      '<mask id="mask-route-b"><path class="draw" pathLength="1" d="M282 28c-26 30-58 6-74 40s-36 28-54 42" stroke="#fff" stroke-width="8" fill="none"/></mask>' +
+      '<mask id="mask-route-a"><path class="draw" pathLength="1" d="M46 178C74 158 80 192 108 166s38-40 46-56" stroke="#fff" stroke-width="8" fill="none"/></mask>' +
+      '<mask id="mask-route-b"><path class="draw" pathLength="1" d="M254 44c-20 22-46 6-60 32s-24 24-40 34" stroke="#fff" stroke-width="8" fill="none"/></mask>' +
       '</defs>' +
-      '<path d="M18 196C56 168 62 204 102 172s42-46 52-62" stroke="#1F2347" stroke-width="2.6" stroke-dasharray="6 7" stroke-linecap="round" fill="none" mask="url(#mask-route-a)"/>' +
-      '<path d="M282 28c-26 30-58 6-74 40s-36 28-54 42" stroke="#1F2347" stroke-width="2.6" stroke-dasharray="6 7" stroke-linecap="round" fill="none" mask="url(#mask-route-b)"/>' +
-      '<circle cx="18" cy="196" r="7" fill="#2C7457"/><circle cx="282" cy="28" r="7" fill="#2B4AA8"/>' +
+      '<path d="M46 178C74 158 80 192 108 166s38-40 46-56" stroke="#1F2347" stroke-width="2.6" stroke-dasharray="6 7" stroke-linecap="round" fill="none" mask="url(#mask-route-a)"/>' +
+      '<path d="M254 44c-20 22-46 6-60 32s-24 24-40 34" stroke="#1F2347" stroke-width="2.6" stroke-dasharray="6 7" stroke-linecap="round" fill="none" mask="url(#mask-route-b)"/>' +
       '<path d="M154 94l5.2 10.6 11.7 1.7-8.5 8.2 2 11.6-10.4-5.5-10.4 5.5 2-11.6-8.5-8.2 11.7-1.7z" fill="#E0533A" stroke="#1F2347" stroke-width="1.5" stroke-linejoin="round"/>' +
       '</svg>',
     asideArrow:
@@ -62,19 +61,13 @@
       '<ellipse cx="44" cy="140" rx="17" ry="7" transform="rotate(-35 44 140)" fill="#5E9E7E"/>' +
       '<ellipse cx="76" cy="120" rx="16" ry="6.5" transform="rotate(32 76 120)" fill="#2C7457"/>' +
       '<g transform="translate(62 56)">' +
-      '<ellipse cx="0" cy="-24" rx="13" ry="22" fill="#7C66BE"/><ellipse cx="0" cy="-24" rx="13" ry="22" transform="rotate(72)" fill="#9A86D6"/>' +
-      '<ellipse cx="0" cy="-24" rx="13" ry="22" transform="rotate(144)" fill="#7C66BE"/><ellipse cx="0" cy="-24" rx="13" ry="22" transform="rotate(216)" fill="#9A86D6"/>' +
-      '<ellipse cx="0" cy="-24" rx="13" ry="22" transform="rotate(288)" fill="#7C66BE"/>' +
+      '<ellipse cx="0" cy="-24" rx="13" ry="22" fill="#E0533A"/><ellipse cx="0" cy="-24" rx="13" ry="22" transform="rotate(72)" fill="#F3A98F"/>' +
+      '<ellipse cx="0" cy="-24" rx="13" ry="22" transform="rotate(144)" fill="#E0533A"/><ellipse cx="0" cy="-24" rx="13" ry="22" transform="rotate(216)" fill="#F3A98F"/>' +
+      '<ellipse cx="0" cy="-24" rx="13" ry="22" transform="rotate(288)" fill="#E0533A"/>' +
       '<circle r="11" fill="#F4CF57"/><circle r="5" fill="#C9A23B"/>' +
       '</g></svg>',
     pauseWave:
       '<svg viewBox="0 0 90 40" aria-hidden="true" focusable="false"><path d="M4 22c10 0 12-12 22-12s10 20 20 20 10-18 20-18 10 10 20 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-    teaCup:
-      '<svg class="tea" viewBox="0 0 96 96" aria-hidden="true" focusable="false">' +
-      '<path d="M20 44h46v14c0 13-10 22-23 22S20 71 20 58z" fill="#FFFDF7" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>' +
-      '<path d="M66 50h6c6 0 9 4 9 8s-4 9-11 9h-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>' +
-      '<path d="M34 34c-4-6 4-8 0-14M46 34c-4-6 4-8 0-14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
-      '<path d="M14 84h66" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>',
     followUser:
       '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 19.5c.8-3.4 3.4-5.2 6.5-5.2s5.7 1.8 6.5 5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19 7v6M16 10h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     flourish:
@@ -256,6 +249,46 @@
     ]);
   }
 
+  /* ---------- isi lipatan: dua foto sejajar + pintu pameran ---------- */
+  function framedImg(photo, cls) {
+    var pic = el('span', { className: 'pair-pic' }, [
+      el('img', { src: trimText(photo.src), alt: trimText(photo.alt || ''), loading: 'lazy', decoding: 'async' })
+    ]);
+    var fig = el('figure', { className: 'pair-frame ' + cls }, [pic]);
+    if (hasText(photo.caption)) fig.appendChild(el('figcaption', { className: 'pair-cap', text: trimText(photo.caption) }));
+    return { fig: fig, pic: pic };
+  }
+
+  /** Air mata Mona Lisa: titik awalnya tepat di kelopak bawah mata pada foto `monalisa-face.jpg`. */
+  function monaTears(pic) {
+    pic.classList.add('is-crying');
+    pic.appendChild(el('span', { className: 'mona-shine', 'aria-hidden': 'true' }));
+    [['l', '31.5%', '23.6%'], ['r', '53.6%', '23.2%']].forEach(function (eye) {
+      var g = el('span', { className: 'tear-eye tear-' + eye[0], 'aria-hidden': 'true', style: { left: eye[1], top: eye[2] } }, [
+        el('span', { className: 'tear-streak' }),
+        el('span', { className: 'tear-well' })
+      ]);
+      for (var i = 0; i < 3; i++) g.appendChild(el('span', { className: 'tear', style: { '--i': String(i) } }));
+      pic.appendChild(g);
+    });
+  }
+
+  function foldPair(pair) {
+    if (!pair || !pair.left || !pair.right) return null;
+    var left = framedImg(pair.left, 'pair-left');
+    var right = framedImg(pair.right, 'pair-right');
+    monaTears(right.pic);
+    return el('div', { className: 'pair' }, [left.fig, right.fig]);
+  }
+
+  function foldMuseumButton(b) {
+    if (!hasText(b.museumButtonLabel)) return null;
+    return el('button', { className: 'museum-door', type: 'button', 'data-action': 'museum' }, [
+      el('span', { className: 'museum-door-txt', text: trimText(b.museumButtonLabel) }),
+      el('span', { className: 'museum-door-arrow', 'aria-hidden': 'true', text: '→' })
+    ]);
+  }
+
   /* ---------- flow blocks ---------- */
   var BLOCKS = {
     p: function (b, book) { return richEl('p', null, b.text, book); },
@@ -302,7 +335,7 @@
             ])
           ]),
           el('div', { className: 'fold-body', id: 'fold-body' }, [
-            el('div', null, richEl('p', null, b.body, book))
+            el('div', null, [richEl('p', null, b.body, book), foldPair(b.pair), foldMuseumButton(b)])
           ])
         ])
       ]);
@@ -326,7 +359,8 @@
         conceptTagEl = el('p', { className: 'concept-tag', text: trimText(photo.placeholderTag) });
       }
 
-      var row = el('div', { className: 'photo-row' });
+      var row = el('div', { className: 'photo-row' + (photo.ratio ? ' has-ratio' : '') });
+      if (photo.ratio) row.style.setProperty('--ratio', String(photo.ratio));
       if (hasBackNote) {
         var backFace = el('span', { className: 'flip-face flip-back', 'data-show-when': 'open' }, [
           el('span', { className: 'hand-sm', text: trimText(photo.backLabel || 'di balik foto:') }),
@@ -391,7 +425,7 @@
     },
 
     quote: function (q, book) {
-      var fig = el('figure', { className: 'quote-card' }, [el('span', { className: 'tape tape-mint', 'aria-hidden': 'true' })]);
+      var fig = el('figure', { className: 'quote-card' }, [el('span', { className: 'tape tape-sky', 'aria-hidden': 'true' })]);
       fig.appendChild(richEl('blockquote', null, q.text, book));
       if (hasText(q.date)) {
         var cap = el('figcaption');
@@ -403,7 +437,7 @@
     },
 
     herbarium: function (herb, book) {
-      if (herb.enabled === false || !(hasText(herb.from) || hasText(herb.date) || hasText(herb.note))) return null;
+      if (herb.enabled === false) return null;
       var labels = herb.labels || {};
       var dl = el('dl');
       [[labels.from || 'Dari', herb.from], [labels.date || 'Tanggal', herb.date], [labels.note || 'Catatan', herb.note]].forEach(function (row) {
@@ -423,12 +457,12 @@
         svg(ICONS.herbFlower)
       ]);
       return el('div', { className: 'herbarium-zone discovery' }, [
-        el('div', { className: 'herbarium' }, [
+        el('div', { className: 'herbarium' + (dl.children.length ? '' : ' no-label') }, [
           el('div', { className: 'herb-slot' }, [
             el('span', { className: 'herb-slot-label', 'aria-hidden': 'true', text: trimText(herb.slotLabel || 'tempel di sini') }),
             flowerBtn
           ]),
-          el('div', { className: 'herb-label' }, dl)
+          dl.children.length ? el('div', { className: 'herb-label' }, dl) : null
         ]),
         hasText(herb.hint) ? el('p', { className: 'hint herb-hint', text: trimText(herb.hint) }) : null
       ]);
@@ -462,16 +496,23 @@
     var m = ch.map || {};
     var mapDiv = el('div', { className: 'map', role: 'img', 'aria-label': trimText(m.ariaLabel || 'Peta coretan') });
     mapDiv.appendChild(svg(ICONS.mapSvg));
-    [['l1', m.originAuthor], ['l2', m.originRecipient], ['l3', m.meetingPlace]].forEach(function (pair) {
-      if (hasText(pair[1])) mapDiv.appendChild(richEl('span', { className: 'map-label ' + pair[0] }, pair[1], book));
+    [['pop-a', m.recipientPhoto], ['pop-b', m.authorPhoto]].forEach(function (pair) {
+      var ph = pair[1];
+      if (!ph || !hasText(ph.src)) return;
+      mapDiv.appendChild(el('span', { className: 'map-pop ' + pair[0] }, [
+        el('span', { className: 'map-pop-bob' }, [
+          el('img', { src: trimText(ph.src), alt: '', decoding: 'async' })
+        ])
+      ]));
     });
+    if (hasText(m.meetingPlace)) mapDiv.appendChild(richEl('span', { className: 'map-label l3' }, m.meetingPlace, book));
     inner.appendChild(mapDiv);
     return { shell: shell, allowsFlow: false };
   }
 
   function openingBand(ch, book) {
     var shell = createPage({ className: 'page page-band', chapterName: chapterLabel(ch), dotColor: ch.color, tab: ch, anchor: ch.id + ':open' });
-    shell.inner.appendChild(el('div', { className: 'band-head band-' + (ch.band || 'mint') }, [
+    shell.inner.appendChild(el('div', { className: 'band-head band-' + (ch.band || 'sky') }, [
       headingKicker(ch),
       headingTitle(ch, book)
     ]));
@@ -490,12 +531,13 @@
     var hero = c.heroPhoto;
     var sec = c.secondaryPhoto && c.secondaryPhoto.enabled !== false ? c.secondaryPhoto : null;
     var hasHero = hero && hero.enabled !== false;
-    var collage = el('div', { className: 'collage' + (hasHero && !sec ? ' is-single-photo' : '') });
+    var collage = el('div', { className: 'collage' + (hasHero && !sec ? ' is-single-photo' : '') + (hasHero && !sec && hero.ratio ? ' is-natural' : '') });
     var placeholders = 0, tagEl = null;
     var sync = function () { if (tagEl) tagEl.hidden = placeholders <= 0; };
 
     function addFig(photo, cls, tapeCls) {
-      var fig = el('figure', { className: 'snap ' + cls }, [el('span', { className: 'tape' + (tapeCls ? ' ' + tapeCls : ''), 'aria-hidden': 'true' })]);
+      var fig = el('figure', { className: 'snap ' + cls + (photo.ratio ? ' has-ratio' : '') }, [el('span', { className: 'tape' + (tapeCls ? ' ' + tapeCls : ''), 'aria-hidden': 'true' })]);
+      if (photo.ratio) fig.style.setProperty('--ratio', String(photo.ratio));
       var media = buildSnapMedia(photo, { develop: true, onFallback: function () { placeholders += 1; sync(); } });
       if (media.isPlaceholder) placeholders += 1;
       fig.appendChild(media.node);
@@ -503,7 +545,7 @@
       collage.appendChild(fig);
     }
     if (hasHero) addFig(hero, 'col-hero');
-    if (sec) addFig(sec, 'col-small', 'tape-lilac');
+    if (sec) addFig(sec, 'col-small', 'tape-sky');
 
     if (hasText(c.ticketLabel) || hasText(c.placeholderTag)) {
       var ticket = el('div', { className: 'ticket' });
@@ -658,30 +700,30 @@
     return shell;
   }
 
-  function pauseAndQuestion(ch, book) {
+  function pauseAndNote(ch, book) {
     var pause = createPage({ className: 'page page-pause', chapterName: chapterLabel(ch), dotColor: ch.color, tab: ch, anchor: ch.id + ':open' });
     var pauseChildren = [headingKicker(ch, 'kicker-tomato'), headingTitle(ch, book)];
     if (hasText(ch.pauseLine)) pauseChildren.push(el('p', { className: 'pause-line', text: trimText(ch.pauseLine) }));
     pauseChildren.push(svg(ICONS.pauseWave));
     pause.inner.appendChild(el('div', { className: 'pause' }, pauseChildren));
 
-    var q = ch.question || {};
-    var qp = createPage({ className: 'page field-dark tex framed page-question', chapterName: chapterLabel(ch), dotColor: ch.color, ariaSuffix: 'pertanyaan', anchor: ch.id + ':question' });
-    var wrap = el('div', { className: 'question' });
-    if (hasText(q.kicker)) wrap.appendChild(richEl('p', { className: 'kicker' }, q.kicker, book));
-    wrap.appendChild(richEl('h3', { className: 'question-title', id: 'the-question' }, q.title || '[NAMA DIA], mau jadi pacarku?', book));
-    if (hasText(q.body)) {
-      var copy = el('div', { className: 'copy' });
-      normalizeParagraphs(q.body).forEach(function (t) { copy.appendChild(richEl('p', null, t, book)); });
-      wrap.appendChild(copy);
-    }
-    wrap.appendChild(el('div', { className: 'answers', role: 'group', 'aria-labelledby': 'the-question' }, [
-      el('button', { className: 'answer-btn answer-yes', type: 'button', id: 'answer-yes', text: trimText(q.yesButtonLabel || 'Iya, mau') }),
-      el('button', { className: 'answer-btn answer-talk', type: 'button', id: 'answer-talk', text: trimText(q.talkButtonLabel || 'Aku mau ngobrol dulu') })
-    ]));
-    if (hasText(q.answerNote)) wrap.appendChild(el('p', { className: 'answer-note', text: trimText(q.answerNote) }));
-    qp.inner.appendChild(wrap);
-    return [pause, qp];
+    var n = ch.note || {};
+    var np = createPage({ className: 'page page-note', chapterName: chapterLabel(ch), dotColor: ch.color, anchor: ch.id + ':note' });
+    var sheet = el('div', { className: 'blank-sheet' }, [
+      el('span', { className: 'tape', 'aria-hidden': 'true' }),
+      el('span', { className: 'tape tape-b', 'aria-hidden': 'true' })
+    ]);
+    var lines = Array.isArray(n.lines) ? n.lines : [];
+    lines.map(trimText).filter(Boolean).forEach(function (t, k) {
+      sheet.appendChild(el('p', { className: 'blank-line' + (k === 0 ? ' is-first' : '') , text: t }));
+    });
+    sheet.appendChild(el('span', { className: 'blank-pencil', 'aria-hidden': 'true' }));
+    var actions = el('div', { className: 'end-actions' }, [
+      hasText(n.tocButtonLabel) ? el('button', { className: 'btn-plain', type: 'button', 'data-action': 'toc', text: trimText(n.tocButtonLabel) }) : null,
+      hasText(n.closeButtonLabel) ? el('button', { className: 'btn-plain', type: 'button', 'data-action': 'close', text: trimText(n.closeButtonLabel) }) : null
+    ]);
+    np.inner.appendChild(el('div', { className: 'note-wrap' }, [sheet, actions]));
+    return [pause, np];
   }
 
   function renderChapter(ch, book, measure) {
@@ -689,7 +731,7 @@
       case 'letter': return layoutFlowChapter(ch, book, openingLetter(ch, book), measure);
       case 'map': return layoutFlowChapter(ch, book, openingMap(ch, book), measure);
       case 'collage': return layoutFlowChapter(ch, book, openingCollage(ch, book), measure);
-      case 'pause': return pauseAndQuestion(ch, book);
+      case 'pause': return pauseAndNote(ch, book);
       default: return layoutFlowChapter(ch, book, openingBand(ch, book), measure);
     }
   }
@@ -715,7 +757,10 @@
     var coverTitle = document.getElementById('cover-title');
     if (coverTitle && hasText(book.title)) {
       coverTitle.innerHTML = '';
-      coverTitle.appendChild(rich(book.title, book));
+      String(book.title).split('\n').forEach(function (line, k) {
+        if (k > 0) coverTitle.appendChild(el('br'));
+        coverTitle.appendChild(rich(line, book));
+      });
     }
 
     var labelInner = document.getElementById('cover-label-inner');
@@ -753,16 +798,8 @@
     };
     setNavText('btn-prev', nav.prevLabel, nav.prevAria);
     setNavText('btn-toc', nav.tocLabel, nav.tocAria);
-    setNavText('btn-goto-mark', nav.gotoMarkLabel);
     setNavText('btn-close', nav.closeLabel, nav.closeAria);
     setNavText('btn-next', nav.nextLabel, nav.nextAria);
-
-    var markBtn = document.getElementById('btn-mark');
-    if (markBtn) {
-      var c = markBtn.querySelector('.when-closed'), o = markBtn.querySelector('.when-open');
-      if (c && hasText(nav.markLabel)) c.textContent = trimText(nav.markLabel);
-      if (o && hasText(nav.unmarkLabel)) o.textContent = trimText(nav.unmarkLabel);
-    }
 
     var audioCfg = data.audio;
     var bookband = document.querySelector('.bookband');
@@ -829,83 +866,12 @@
     inner.appendChild(el('h2', { className: 'toc-title', 'data-focus': true, tabindex: '-1', text: trimText(toc.title || 'Daftar isi') }));
     inner.appendChild(el('ol', { className: 'toc', id: 'toc-list' }));
     inner.appendChild(el('div', { className: 'toc-extra' }, [
-      el('p', { className: 'toc-mark', id: 'toc-mark', hidden: true }, [
-        document.createTextNode(trimText(toc.markNoticePrefix || 'Pita pembatas ada di') + ' '),
-        el('span', { className: 'js-mark-page', text: 'hal. 1' }),
-        document.createTextNode('. '),
-        el('button', { className: 'link-btn', type: 'button', 'data-action': 'goto-mark', text: trimText(toc.markGotoLabel || 'Buka halamannya') })
-      ]),
       el('button', { className: 'link-btn', type: 'button', 'data-action': 'close', text: trimText(toc.closeBookLabel || 'Tutup buku') })
     ]));
     return shell.page;
   }
 
-  function renderEnding(data, discoveryCount) {
-    var book = data.book || {};
-    var end = data.ending;
-    if (!end) return [];
-
-    var reply = createPage({ className: 'page page-ending tex framed', chapterName: end.chapterName, dotColor: end.color, locked: true, tab: end, ariaSuffix: 'penutup', anchor: 'ending:reply' });
-    var yesData = end.yesReply || {};
-    var yesCopy = el('div', { className: 'copy' });
-    normalizeParagraphs(yesData.paragraphs).forEach(function (t) { yesCopy.appendChild(richEl('p', null, t, book)); });
-    reply.inner.appendChild(el('div', { className: 'ending ending-yes', 'data-ending': 'iya' }, [
-      hasText(end.kicker) ? el('p', { className: 'kicker kicker-tomato', text: trimText(end.kicker) }) : null,
-      el('div', { className: 'ending-head' }, [
-        richEl('h2', { className: 'question-title', 'data-focus': true, tabindex: '-1' }, yesData.title || 'Makasih, [NAMA DIA].', book),
-        el('p', { className: 'stamp', 'aria-hidden': 'true' }, [
-          el('span', null, [document.createTextNode(trimText(yesData.stampLabel || 'diterima')), el('small', { className: 'js-today', text: '[tanggal]' })])
-        ])
-      ]),
-      yesCopy
-    ]));
-
-    var talkData = end.talkReply || {};
-    var talkCopy = el('div', { className: 'copy' });
-    normalizeParagraphs(talkData.paragraphs).forEach(function (t) { talkCopy.appendChild(richEl('p', null, t, book)); });
-    reply.inner.appendChild(el('div', { className: 'ending ending-talk', 'data-ending': 'ngobrol' }, [
-      hasText(end.kicker) ? el('p', { className: 'kicker kicker-mint', text: trimText(end.kicker) }) : null,
-      el('div', { className: 'ending-head' }, [
-        richEl('h2', { className: 'question-title', 'data-focus': true, tabindex: '-1' }, talkData.title || 'Boleh banget. Kita ngobrol, ya.', book),
-        svg(ICONS.teaCup)
-      ]),
-      talkCopy
-    ]));
-
-    var tamat = end.tamat || {};
-    var tp = createPage({ className: 'page page-tamat', chapterName: end.chapterName, dotColor: end.color, locked: true, ariaSuffix: 'tamat', anchor: 'ending:tamat' });
-    var frameBox = el('div', { className: 'empty-frame' });
-    var emptyText = el('span', { className: 'inside', text: trimText(tamat.emptyFrameText || 'halaman ini sengaja dikosongin') });
-    if (tamat.photo && hasText(tamat.photo.src)) {
-      var img = el('img', { className: 'inside-photo', src: trimText(tamat.photo.src), alt: trimText(tamat.photo.alt || 'Foto penutup') });
-      img.addEventListener('error', function () { frameBox.innerHTML = ''; frameBox.appendChild(emptyText); }, { once: true });
-      frameBox.appendChild(img);
-    } else {
-      frameBox.appendChild(emptyText);
-    }
-    var wrap = el('div', { className: 'tamat-wrap' }, [
-      el('p', { className: 'tamat', text: trimText(tamat.title || 'Tamat.') }),
-      hasText(tamat.subtitle) ? el('p', { className: 'annot', text: trimText(tamat.subtitle) }) : null,
-      frameBox
-    ]);
-    if (discoveryCount > 0) {
-      wrap.appendChild(el('p', { className: 'found-line' }, [
-        document.createTextNode(trimText(tamat.foundPrefix || 'Kamu menemukan') + ' '),
-        el('span', { className: 'js-found', text: '0' }),
-        document.createTextNode(' ' + trimText(tamat.foundMiddle || 'dari') + ' '),
-        el('span', { className: 'js-total', text: String(discoveryCount) }),
-        document.createTextNode(' ' + trimText(tamat.foundSuffix || 'catatan tersembunyi.'))
-      ]));
-    }
-    wrap.appendChild(el('div', { className: 'end-actions' }, [
-      el('button', { className: 'btn-plain', type: 'button', 'data-action': 'toc', text: trimText(tamat.tocButtonLabel || 'Ke daftar isi') }),
-      el('button', { className: 'btn-plain', type: 'button', 'data-action': 'close', text: trimText(tamat.closeButtonLabel || 'Tutup buku') })
-    ]));
-    tp.inner.appendChild(wrap);
-    return [reply, tp];
-  }
-
-  function populateToc(tocPage, entries, ending) {
+  function populateToc(tocPage, entries) {
     var ol = tocPage.querySelector('#toc-list');
     if (!ol) return;
     ol.innerHTML = '';
@@ -913,14 +879,12 @@
       var btn = el('button', {
         className: 'toc-row', type: 'button',
         'data-goto': String(entry.pageIndex),
-        'data-needs-answer': entry.locked ? true : null,
         style: { '--chip': entry.chip || 'var(--butter)', '--chip-ink': entry.chipInk || 'var(--ink)' }
       }, [
         el('span', { className: 'toc-chip', 'aria-hidden': 'true' }, entry.isStar ? svg(ICONS.tocStar) : document.createTextNode(entry.mini || '')),
         el('span', { className: 'toc-name', text: entry.title }),
         el('span', { className: 'toc-dots', 'aria-hidden': 'true' }),
-        el('span', { className: 'toc-pg', text: String(entry.pageIndex) }),
-        entry.locked && hasText(ending.lockNote) ? el('span', { className: 'toc-lock', text: trimText(ending.lockNote) }) : null
+        el('span', { className: 'toc-pg', text: String(entry.pageIndex) })
       ]);
       ol.appendChild(el('li', null, btn));
     });
@@ -943,8 +907,7 @@
     var entries = [];
     var prevCh = null;
     (data.chapters || []).forEach(function (ch) {
-      // In a two-page spread the question must sit on the right-hand page, so the locked
-      // ending always starts on a fresh spread and is never visible before answering.
+      // In a two-page spread the Chapter VI title sits on the left and its note on the right.
       if (spread && ch.layout === 'pause' && all.length % 2 === 1) all.push(fillerPage(prevCh).page);
       var shells = renderChapter(ch, book, measure);
       if (!shells.length) return;
@@ -954,13 +917,6 @@
     });
 
     all.forEach(function (p) { container.appendChild(p); });
-    var discoveryCount = container.querySelectorAll('[data-discovery]').length;
-
-    if (data.ending) {
-      var endShells = renderEnding(data, discoveryCount);
-      entries.push({ pageIndex: all.length, title: trimText(data.ending.tocTitle || 'Penutup'), chip: data.ending.chipCssVar || data.ending.color, isStar: true, locked: true });
-      endShells.forEach(function (s) { all.push(s.page); container.appendChild(s.page); });
-    }
 
     // Number pages and label them for assistive tech.
     all.forEach(function (p, i) {
@@ -971,7 +927,7 @@
       p.setAttribute('aria-label', 'Halaman ' + i + (suffix ? ', ' + suffix : ''));
     });
 
-    populateToc(all[1], entries, data.ending || {});
+    populateToc(all[1], entries);
   }
 
   window.renderStoryBookContent = renderStory;

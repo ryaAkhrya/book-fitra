@@ -2,3 +2,8 @@
 Thumbs.db
 desktop.ini
 *.log
+
+# bahan revisi mentah (tidak ikut di-deploy)
+fotorevisi/
+REVISI*WEB FITRA.docx
+REVISI*WEB FITRA.pdf

@@ -31,7 +31,8 @@ window.STORY_CONTENT = {
     srTitle: 'Buku cerita kecil',
     spineTitle: 'cerita kecil',
     kicker: '',
-    title: 'Dear Agni',
+    // Baris baru (\n) di judul sampul ditampilkan sebagai pindah baris
+    title: 'Dear\nNini',
     recipientName: 'Agni',
     authorName: 'Alfitra N.M',
     openButtonLabel: 'Buka bukunya',
@@ -47,9 +48,6 @@ window.STORY_CONTENT = {
     prevAria: 'Halaman sebelumnya',
     tocLabel: 'Daftar isi',
     tocAria: 'Buka daftar isi',
-    markLabel: 'Tandai',
-    unmarkLabel: 'Lepas',
-    gotoMarkLabel: 'Ke pembatas',
     closeLabel: 'Tutup',
     closeAria: 'Tutup buku',
     nextLabel: 'Lanjut',
@@ -60,8 +58,8 @@ window.STORY_CONTENT = {
     chapterName: 'Sampul dalam',
     dotColor: '#2B4AA8',
     ownerPrefix: 'buku ini milik',
-    authorPrefix: 'ditulis pelan-pelan oleh',
-    date: '[bulan, tahun]'
+    authorPrefix: 'ditulis oleh',
+    date: 'Desember, 2026'
   },
 
   toc: {
@@ -73,8 +71,6 @@ window.STORY_CONTENT = {
     tabColor: '#FFFDF7',
     note: '',
     title: 'Daftar isi',
-    markNoticePrefix: 'Pita pembatas ada di',
-    markGotoLabel: 'Buka halamannya',
     closeBookLabel: 'Tutup buku'
   },
 
@@ -82,12 +78,12 @@ window.STORY_CONTENT = {
     {
       id: 'dear',
       layout: 'letter',
-      tocTitle: 'Dear Agni',
-      tabLabel: 'Dear Agni',
+      tocTitle: 'Dear Nini',
+      tabLabel: 'Dear Nini',
       tabShort: 'Dear',
       tabMini: '✉',
-      color: '#E7A99A',
-      title: 'DEAR AGNI',
+      color: '#F7C9BC',
+      title: 'DEAR NINI',
       blocks: [
         { type: 'p', text: `Meminta orang yang jago nulis kayak aku buat bikin satu paragraf khusus untuk muji kecantikan kamu rasanya terlalu remeh. Jadi, sekalian aja aku bikin sebuah buku.` },
         { type: 'p', text: `Awalnya memang cuma mau memenuhi janji sederhana yang pernah aku buat. Tapi, makin dipikirin, rasanya ada terlalu banyak hal tentang kamu yang pengen aku ceritain. Sayang banget kalau semuanya cuma dirangkum dalam satu paragraf.` },
@@ -106,11 +102,12 @@ window.STORY_CONTENT = {
       heading: 'PROLOGUE',
       title: `Every story has its own beginning.`,
       runningHead: 'Prologue',
-      dateNote: '[tanggal pertama ketemu]',
+      dateNote: '11 Juli 2026',
       map: {
-        ariaLabel: 'Peta coretan: dua jalur putus-putus dari dua tempat berbeda bertemu di satu titik',
-        originAuthor: '[tempatmu]',
-        originRecipient: '[tempatnya]',
+        ariaLabel: 'Peta coretan: dua jalur putus-putus dari foto kamu dan foto aku bertemu di Kopken PCI',
+        // Dua foto bulat di ujung jalur, muncul pelan-pelan setelah jalurnya tergambar
+        recipientPhoto: { src: 'assets/story/agni-bubble.jpg', alt: 'Foto Agni' },
+        authorPhoto: { src: 'assets/story/fitra-bubble.jpg', alt: 'Foto Alfitra' },
         meetingPlace: 'Kopken PCI'
       },
       blocks: [
@@ -120,7 +117,7 @@ window.STORY_CONTENT = {
         { type: 'p', text: `Nggak lama kemudian, Legi tiba-tiba chat buat minta maaf karena udah lama nggak main sama aku. Padahal aku juga nggak ada masalah soal itu, karena ya itu hak dia juga. Tapi di tengah percakapan itu, aku malah cuma kepikiran satu hal dan langsung jawab,` },
         { type: 'chat', text: `"Itu temen lu cantik juga ya, Leg..."` },
         { type: 'p', text: `Pada akhirnya, semuanya kembali kayak biasa aja. Sampai akhirnya, di suatu malam muncul notifikasi di layar ponselku.` },
-        { type: 'notif', text: `nuragni was following you.` },
+        { type: 'notif', text: `nur.agni was following you.` },
         { type: 'p', text: `Nama yang rasanya nggak asing. Nggak lama kemudian Legi ikut ngasih tahu kalau ada yang follow tuh. Padahal aku juga udah lebih dulu lihat notifikasinya. Barangkali ini yang disebut rezeki anak soleh.` },
         { type: 'p', text: `Meski aku tahu akhirnya mungkin kita cuma bakal follow-follow-an, tapi siapa juga yang nggak akan punya sedikit keberanian lebih setelah melihat foto cewek cantik di samping sebuah mobil antik di salah satu highlight Instagram-nya?` },
         { type: 'p', text: `Dan begitulah, dari sebuah tempat yang awalnya bahkan nggak ingin kudatangi, sebuah pertemuan singkat, sampai notifikasi sederhana di malam hari. Tanpa pernah benar-benar direncanakan, ternyata ada cerita yang mulai berjalan.` }
@@ -135,7 +132,7 @@ window.STORY_CONTENT = {
       tabLabel: 'Chapter I: Once Upon a Time',
       tabShort: 'Ch. I',
       tabMini: 'I',
-      color: '#F7C9BC',
+      color: '#F3A98F',
       heading: 'CHAPTER I',
       title: 'Once Upon a Time',
       blocks: [
@@ -144,20 +141,6 @@ window.STORY_CONTENT = {
         { type: 'p', text: `Waktu itu aku datang cuma bermodalkan nekat, bawain obat yang udah nggak ada kemasannya, pernah dipakai sekali juga lagi, sama sebuah es krim. Kalau dipikir-pikir lagi, rasanya bodoh banget.` },
         { type: 'p', text: `Sepanjang jalan aku cuma mikirin harus ngomong apa pas ketemu nanti. Sampai akhirnya, pas di depan kasir Mixue, aku cuma dapet ide buat bilang, "Ini aku ada es krim, ada kakek-kakek yang nawarin katanya buat orang yang matanya bintitan. Lah, aku kan nggak bintitan, makanya aku bawain buat kamu."` },
         { type: 'p', text: `Walaupun akhirnya, pas beneran ketemu, aku malah kayak orang yang mau maling rumah warga, celingak-celinguk dan gagap waktu kamu ada di hadapan aku. Rasanya malu banget, pengen cepet-cepet pulang. Dan ya, setelah aku ngasih semuanya, nggak lama langsung pergi. Kayak kurir aja.` },
-        {
-          type: 'photo',
-          // Isi `src` saat foto siap, misal: 'assets/story/chapter-01-meeting.jpg'
-          src: '',
-          recommendedPath: 'assets/story/chapter-01-meeting.jpg',
-          alt: 'Foto pertemuan pertama',
-          placeholderKey: 'sunset-walk',
-          placeholderAria: 'Ilustrasi konsep: dua orang fiktif berjalan berdampingan saat senja, dilihat dari belakang',
-          placeholderTag: 'Ilustrasi konsep, ganti dengan foto kalian',
-          caption: '[KETERANGAN FOTO]',
-          flipHint: 'ketuk fotonya, ada tulisan di belakang',
-          backLabel: 'di balik foto:',
-          backNote: '[CATATAN RAHASIA DI BALIK FOTO]'
-        },
         { type: 'p', text: `Tapi di situ juga jadi kali pertama mataku bisa melihat kamu secara jelas. Kamu keluar pakai kerudung bunga legendaris itu. Dan yang bisa aku pikirin waktu itu cuma rasa takjub dan heran. Kamu cantik banget. Matanya lucu, sipit-sipit gitu, mukanya cerah banget. Aku bahkan sempat heran sendiri, kok bisa-bisanya aku punya keberanian buat mendekati perempuan secantik kamu.` }
       ]
     },
@@ -165,12 +148,12 @@ window.STORY_CONTENT = {
     {
       id: 'ch2',
       layout: 'band',
-      band: 'mint',
+      band: 'sky',
       tocTitle: 'Little Things About You',
       tabLabel: 'Chapter II: Little Things About You',
       tabShort: 'Ch. II',
       tabMini: 'II',
-      color: '#A9DEC6',
+      color: '#B5D0F0',
       heading: 'CHAPTER II',
       title: 'Little Things About You',
       blocks: [
@@ -180,16 +163,25 @@ window.STORY_CONTENT = {
           type: 'list',
           items: [
             `Sejauh ini aku tahu kamu punya enam ponakan, suka banget keju, pernah punya sepeda warna ijo, suka Lego, punya kura-kura bernama Bagong, pernah kecelakaan di depan RJ sampai nggak mau lewat sana lagi, dan punya Pak RT yang kalau Agustusan sering nggak ngadain lomba.`,
-            `Kamu juga suka jamur shimeji, kalau makan seblak harus pedas banget dan kuahnya banjir. Kamu suka dengerin lagu-lagu galau di TikTok, pernah ikut qosidah, silat, dan PIK-R. Selain itu, kamu juga suka merajut, melukis, punya banyak pengetahuan soal bunga, dan pernah punya pengalaman plafon kamar amblas gara-gara polisi jatuh dari atas saat menyelidiki sindikat.`
+            `Kamu juga suka jamur shimeji, kalau makan seblak harus pedas banget dan kuahnya banjir. Kamu suka dengerin lagu-lagu galau di TikTok, pernah ikut Marawis, silat, dan PIK-R. Selain itu, kamu juga suka merajut, melukis, punya banyak pengetahuan soal bunga, dan pernah punya pengalaman plafon kamar amblas gara-gara polisi jatuh dari atas saat menyelidiki sindikat.`,
+            `Oh iya, satu lagi. Kamu juga suka main game Stardew Valley.`
           ]
         },
-        { type: 'p', text: `Kayaknya segitu dulu aja, sebelum daftar ini berubah jadi biodata lengkap. Tapi, tentu aja aku nggak bisa melewatkan kecantikan kamu.` },
+        { type: 'p', text: `Kayaknya segitu dulu aja, sebelum tulisan ini malah berubah jadi ribuan fakta unik tentang kamu. Padahal masih banyak hal yang bisa aku ceritain, dan mungkin nanti akan ada lebih banyak lagi yang aku temukan tentang kamu.` },
+        { type: 'p', text: `Tapi, rasanya sayang juga kalau bagian ini aku akhiri tanpa membahas satu hal yang dari awal memang sudah aku janjikan. Karena bagaimanapun, di antara semua hal menarik yang ada pada diri kamu, ada satu hal yang rasanya nggak akan pernah bosan aku puji.` },
+        { type: 'p', text: `Kecantikan kamu.` },
         {
           type: 'fold',
           title: 'Yang ini aku lipat dulu.',
           openPrompt: 'Buka lipatannya',
           closePrompt: 'Lipat lagi',
-          body: `Mau rambut pendek atau panjang, pakai kerudung atau nggak, berkacamata ataupun tanpa kacamata, pakai makeup ataupun nggak, aku nggak tahu harus memilih versi yang mana. Sepertinya memang nggak ada versi kamu yang nggak aku suka. Pokoknya, u da real art. Kayak yang selalu aku bilang, Mona Lisa kalau dijejerin sama foto kamu pasti jadi MONAngis karena ada yang lebih indah dari dia. What a craftsmanship.`
+          body: `Mau rambut pendek atau panjang, pakai kerudung atau nggak, berkacamata ataupun tanpa kacamata, pakai makeup ataupun nggak, aku nggak tahu harus memilih versi yang mana. Sepertinya memang nggak ada versi kamu yang nggak aku suka. Pokoknya, u da real art. Kayak yang selalu aku bilang, Mona Lisa kalau dijejerin sama foto kamu pasti jadi MONAngis karena ada yang lebih indah dari dia. What a craftsmanship.`,
+          // Dua foto sejajar di dalam lipatan: kiri foto dia, kanan Mona Lisa yang nangis (animasi berulang)
+          pair: {
+            left: { src: 'assets/story/agni-portrait.jpg', alt: 'Foto Agni', caption: 'karya asli' },
+            right: { src: 'assets/story/monalisa-face.jpg', alt: 'Lukisan Mona Lisa yang sedang menangis', caption: 'Mona Lisa, lagi nangis' }
+          },
+          museumButtonLabel: 'Lanjut ke pameran'
         }
       ]
     },
@@ -201,22 +193,24 @@ window.STORY_CONTENT = {
       tabLabel: 'Chapter III: Our Little Memories',
       tabShort: 'Ch. III',
       tabMini: 'III',
-      color: '#A8CBEE',
+      color: '#93A8EA',
       heading: 'CHAPTER III',
       title: 'Our Little Memories',
       collage: {
         heroPhoto: {
           // Isi `src` saat foto siap, misal: 'assets/story/chapter-03-memory-01.jpg'
-          src: '',
-          recommendedPath: 'assets/story/chapter-03-memory-01.jpg',
-          alt: 'Foto kenangan favorit utama',
+          src: 'assets/story/memori.jpg',
+          recommendedPath: 'assets/story/memori.jpg',
+          alt: 'Foto kenangan berdua',
+          // Rasio asli foto (lebar / tinggi) supaya tidak terpotong
+          ratio: 1400 / 788,
           placeholderKey: 'cafe-table',
           placeholderAria: 'Ilustrasi konsep: meja kafe fiktif dilihat dari atas, dua cangkir kopi dan sepotong kue',
           caption: ''
         },
         secondaryPhoto: {
           // Set `enabled: false` jika hanya memakai satu foto
-          enabled: true,
+          enabled: false,
           src: '',
           recommendedPath: 'assets/story/chapter-03-memory-02.jpg',
           alt: 'Foto kenangan favorit kedua',
@@ -224,8 +218,8 @@ window.STORY_CONTENT = {
           placeholderAria: 'Ilustrasi konsep: seikat bunga kecil fiktif di atas kertas',
           caption: ''
         },
-        ticketLabel: '[TEMPAT DAN TANGGAL]',
-        placeholderTag: 'Ilustrasi konsep, ganti dengan foto kalian'
+        ticketLabel: '7 November 2026',
+        placeholderTag: ''
       },
       blocks: [
         { type: 'p', text: `Ada satu hal yang selalu aku sesali setiap kali jalan sama kamu. Rasanya aku terlalu malu buat mengabadikan hal-hal yang kita lakuin bersama. Mungkin karena aku belum terbiasa, atau karena masih ada rasa takut kalau itu justru bikin kamu nggak nyaman.` },
@@ -234,18 +228,23 @@ window.STORY_CONTENT = {
         { type: 'p', text: `Hari itu kamu cantik banget. Sayangnya, aku nggak sempat foto bareng kamu. Sempat sih aku ambil foto, tapi hasilnya kurang bagus. Dan sekarang, fotonya malah hilang. Padahal hari itu berkesan banget buat aku. Aku bisa melihat kamu lebih lama dan mendengar banyak cerita dari kamu.` },
         { type: 'p', text: `Setelah dari sana, kita lanjut jalan-jalan. Di situ kamu berubah jadi Google Maps cantik berkat pengetahuan kamu soal jalanan di Cilegon. Setelahnya, kita juga sempat makan nasi goreng di tempat yang cukup suram. Tapi justru itu yang bikin hari itu punya banyak cerita buat diingat.` },
         { type: 'p', text: `Oh iya, ada satu pengakuan dari aku. Sebenarnya kamu udah cukup terkenal, loh, di saluran. Tapi tenang aja, aku nggak pernah nyebut nama kamu. Semua orang di sana cuma mengenal kamu sebagai "dearest paramour".` },
-        { type: 'pull', text: `Somewhere in Jajanan Orang Baik, there's a girl everyone knows as my dearest paramour.` },
-        { type: 'p', text: `Kebanyakan foto yang aku ambil memang cuma foto makanan. Kayak waktu di Mantan Terindah, di mana kamu cuma ikut-ikutan fomo dan akhirnya makanan sama minumannya malah nggak kemakan. Terus ada juga waktu kita makan mi yamin. Waktu itu aku lagi kepengen banget nyobain, bahkan sempat punya rencana makan di rooftop-nya, meskipun akhirnya kita malah makan di lantai dasar. Dan bodohnya, aku lupa bilang kalau mienya nggak usah pakai sayuran.` },
+        {
+          type: 'photo',
+          src: 'assets/story/somewhere.jpg',
+          alt: 'Tangkapan layar saluran Jajanan Orang Baik yang menyebut dearest paramour',
+          ratio: 1080 / 1011,
+          caption: ''
+        },
+        { type: 'p', text: `Kebanyakan foto yang aku ambil memang cuma foto makanan. Kayak waktu di Mantang Terindah, di mana kamu cuma ikut-ikutan fomo dan akhirnya makanan sama minumannya malah nggak kemakan. Terus ada juga waktu kita makan mi yamin. Waktu itu aku lagi kepengen banget nyobain, bahkan sempat punya rencana makan di rooftop-nya, meskipun akhirnya kita malah makan di lantai dasar. Dan bodohnya, aku lupa bilang kalau mienya nggak usah pakai sayuran.` },
         { type: 'p', text: `Terus ini yang paling bikin gigi aku kering, waktu kita makan ramen dan nyobain sushi untuk pertama kalinya. Kamu tiba-tiba nge-tag aku, dan rasanya seneng banget, bahkan mungkin lebih seneng daripada waktu keterima UTBK di FT ITB. WKWK.` },
         { type: 'p', text: `Ada satu pengalaman lucu yang kayaknya bakal terus aku ingat setelah makan ramen hari itu. Kita sempat nyasar gara-gara ada perbaikan jalan, terus malah diikutin sama ibu-ibu yang ngira kita tahu jalan. Padahal kita sendiri juga sama-sama nggak tahu harus ke mana.` },
-        { type: 'p', text: `Aku harap kamu selalu bisa kayak malam itu. Karena meskipun kadang jalan yang kita lewati nggak sesuai sama yang kita mau, kamu tetap nemenin aku dan kita masih bisa ngetawain semuanya bareng.` },
         {
           type: 'envelope',
           envelopeTo: 'untuk kamu',
           openPrompt: 'Buka amplopnya',
           openedPrompt: 'Surat sedang dibuka',
-          greeting: 'Hai,',
-          body: '[ISI SURAT PENDEK. Dua sampai tiga kalimat.]',
+          greeting: '',
+          body: `Aku harap kamu selalu bisa kayak malam itu. Karena meskipun kadang jalan yang kita lewati nggak sesuai sama yang kita mau, kamu tetap nemenin aku dan kita masih bisa ngetawain semuanya bareng.`,
           signature: '[NAMAMU]',
           closeButtonLabel: 'Masukkan lagi ke amplop'
         }
@@ -255,12 +254,13 @@ window.STORY_CONTENT = {
     {
       id: 'ch4',
       layout: 'band',
-      band: 'lilac',
+      band: 'cornflower',
       tocTitle: 'I Hope You Know',
       tabLabel: 'Chapter IV: I Hope You Know',
       tabShort: 'Ch. IV',
       tabMini: 'IV',
-      color: '#C3B2E8',
+      color: '#5F7BD6',
+      tabInk: '#FFF6E6',
       heading: 'CHAPTER IV',
       title: 'I Hope You Know',
       blocks: [
@@ -272,18 +272,12 @@ window.STORY_CONTENT = {
         { type: 'p', text: `Kamu bikin aku punya semangat baru, kamu ngasih warna lain di hidup aku. Kamu benar-benar mengubah banyak hal dalam hidup pria ini.` },
         {
           type: 'quote',
-          text: `Every place that I go, every rose that I touch, it's always you.`,
-          datePrefix: 'catatanku,',
-          date: '[tanggal]'
+          text: `Every place that I go, every rose that I touch, it's always you.`
         },
         {
           type: 'herbarium',
           slotLabel: 'tempel di sini',
-          hint: 'ketuk bunganya untuk menempelkan',
-          labels: { from: 'Dari', date: 'Tanggal', note: 'Catatan' },
-          from: '[tempat]',
-          date: '[tanggal]',
-          note: '[catatan kecil]'
+          hint: 'klik bunganya'
         }
       ]
     },
@@ -314,63 +308,56 @@ window.STORY_CONTENT = {
       tabLabel: 'Chapter VI: The Next Chapter',
       tabShort: 'Ch. VI',
       tabMini: 'VI',
-      color: '#EE7A62',
       heading: 'CHAPTER VI',
       title: 'The Next Chapter',
-      // Halaman pertanyaan langsung setelah judul Chapter VI
-      question: {
-        kicker: '',
-        title: '[NAMA DIA], mau jadi pacarku?',
-        body: '',
-        yesButtonLabel: 'Iya, mau',
-        talkButtonLabel: 'Aku mau ngobrol dulu',
-        answerNote: ''
+      color: '#E0533A',
+      tabInk: '#FFF6E6',
+      // Kertas di halaman setelah judul Chapter VI
+      note: {
+        lines: ['This chapter is waiting to be written.', "Ask the author what's next."],
+        tocButtonLabel: 'Ke daftar isi',
+        closeButtonLabel: 'Tutup buku'
       }
     }
   ],
 
-  ending: {
-    id: 'ending',
-    chapterName: 'Penutup',
-    tocTitle: 'Penutup',
-    tabLabel: 'Penutup',
-    tabShort: 'Akhir',
-    tabMini: '★',
-    color: '#FBE7A1',
-    chipCssVar: 'var(--peach)',
-    lockNote: 'terbuka setelah pertanyaannya dijawab',
-    kicker: 'penutup',
-    yesReply: {
-      title: 'Makasih, [NAMA DIA].',
-      stampLabel: 'diterima',
-      paragraphs: [
-        'Aku senang banget. Mungkin lagi senyum-senyum sendiri pas kamu baca ini.',
-        '[PESAN PENUTUP UNTUK JAWABAN IYA, misalnya rencana kecil berikutnya.]'
-      ]
-    },
-    talkReply: {
-      title: 'Boleh banget. Kita ngobrol, ya.',
-      paragraphs: [
-        'Makasih udah jujur sama aku. Nggak ada yang perlu buru-buru, kabari aja kapan kamu siap.',
-        '[PESAN PENUTUP UNTUK JAWABAN INI, misalnya ajakan ngobrol santai.]'
-      ]
-    },
-    tamat: {
-      title: 'Tamat.',
-      subtitle: 'untuk sekarang',
-      emptyFrameText: 'halaman ini sengaja dikosongin',
-      // Opsional: isi src jika ingin meletakkan foto di bingkai halaman Tamat
-      photo: {
-        src: '',
-        recommendedPath: 'assets/story/chapter-06-future.jpg',
-        alt: 'Foto kenangan untuk halaman berikutnya'
-      },
-      foundPrefix: 'Kamu menemukan',
-      foundMiddle: 'dari',
-      foundSuffix: 'catatan tersembunyi.',
-      tocButtonLabel: 'Ke daftar isi',
-      closeButtonLabel: 'Tutup buku'
-    }
+  /**
+   * PAMERAN (dibuka dari tombol di dalam lipatan Chapter II)
+   * Tiap karya: src foto, judul plakat, dan medium. Urutan = urutan di dinding galeri.
+   */
+  museum: {
+    kicker: 'Pameran Tunggal',
+    title: 'Agni',
+    subtitle: 'Mahakarya yang bikin Mona Lisa nangis',
+    meta: '17 karya · Koleksi pribadi Alfitra N.M · 2026',
+    enterHint: 'geser atau pakai tombol panah untuk keliling galeri',
+    artist: 'Agni',
+    year: '2026',
+    exitLabel: 'Keluar dari pameran',
+    prevLabel: 'Karya sebelumnya',
+    nextLabel: 'Karya berikutnya',
+    closingTitle: 'Terima kasih sudah berkunjung.',
+    closingNote: 'Dilarang menyentuh karya. Kecuali sudah dapat izin dari kurator.',
+    backLabel: 'Kembali ke buku',
+    works: [
+      { src: 'assets/story/pameran/pameran-01.jpg', title: 'Potret dengan Kacamata Bulat', medium: 'Kamera depan di atas kenyataan' },
+      { src: 'assets/story/pameran/pameran-02.jpg', title: 'Studi Manyun, No. 1', medium: 'Medium campuran: gemas dan cantik' },
+      { src: 'assets/story/pameran/pameran-03.jpg', title: 'Senyum Tipis di Bawah Lampu Kuning', medium: 'Cahaya seadanya, hasil luar biasa' },
+      { src: 'assets/story/pameran/pameran-04.jpg', title: 'Studi Manyun, No. 2', medium: 'Medium campuran: gemas dan cantik' },
+      { src: 'assets/story/pameran/pameran-05.jpg', title: 'Navy, Hangat', medium: 'Kamera depan di atas kenyataan' },
+      { src: 'assets/story/pameran/pameran-06.jpg', title: 'Tatapan yang Bikin Salah Tingkah', medium: 'Tatapan langsung ke hati kurator' },
+      { src: 'assets/story/pameran/pameran-07.jpg', title: 'Senyum Malu-Malu', medium: 'Cahaya seadanya, hasil luar biasa' },
+      { src: 'assets/story/pameran/pameran-08.jpg', title: 'Close-Up Tanpa Izin Kurator', medium: 'Jarak dekat, efek maksimal' },
+      { src: 'assets/story/pameran/pameran-09.jpg', title: 'Senyum di Depan Mural', medium: 'Kamera depan di atas kenyataan' },
+      { src: 'assets/story/pameran/pameran-10.jpg', title: 'Tanpa Kacamata, Tetap Mahakarya', medium: 'Kecantikan, tanpa aksesori' },
+      { src: 'assets/story/pameran/pameran-11.jpg', title: 'Mode Kalem', medium: 'Cahaya seadanya, hasil luar biasa' },
+      { src: 'assets/story/pameran/pameran-12.jpg', title: 'Abu-Abu Nggak Pernah Semenarik Ini', medium: 'Kamera depan di atas kenyataan' },
+      { src: 'assets/story/pameran/pameran-13.jpg', title: 'Abu-Abu, Bagian Kedua', medium: 'Sekuel yang sama bagusnya' },
+      { src: 'assets/story/pameran/pameran-14.jpg', title: 'Siang Hari di Bawah Pohon', medium: 'Cahaya matahari asli' },
+      { src: 'assets/story/pameran/pameran-15.jpg', title: 'Langit Biru, Kerudung Navy', medium: 'Cahaya matahari asli' },
+      { src: 'assets/story/pameran/pameran-16.jpg', title: 'Melet, Edisi Kacamata', medium: 'Medium campuran: gemas dan cantik' },
+      { src: 'assets/story/pameran/pameran-17.jpg', title: 'Melet di Antara Daun', medium: 'Medium campuran: gemas dan iseng' }
+    ]
   },
 
   audio: {
