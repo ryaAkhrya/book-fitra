@@ -3,8 +3,11 @@
  * Galeri layar penuh yang dibuka dari tombol "Lanjut ke pameran" di dalam lipatan Chapter II.
  * Isi galeri diambil dari `STORY_CONTENT.museum` (src/data/storyContent.js).
  *
- * Cara keliling: geser (sentuh), scroll / roda mouse, tombol panah di layar, atau tombol
- * panah kiri/kanan di keyboard. Klik sebuah karya untuk melihatnya lebih dekat.
+ * Cara keliling: geser (sentuh), roda mouse, tombol panah di layar, atau panah keyboard.
+ * Klik sebuah karya untuk melihatnya lebih dekat.
+ *
+ * Putaran 3D dan terang-redup lampu digerakkan CSS (scroll-driven animation) langsung dari
+ * posisi geser, jadi JavaScript di sini hanya mengurus navigasi dan penghitung.
  */
 (function () {
   'use strict';
@@ -13,11 +16,12 @@
   if (!data || !Array.isArray(data.works) || !data.works.length) return;
 
   var reduceMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
-  var FRAMES = ['gold', 'black', 'wood', 'white'];
+  var hasSDA = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: view()'));
+  var FRAMES = ['black', 'oak', 'white', 'gold'];
 
   var root = null, hall = null, items = [], works = [], counter = null, progress = null;
   var prevBtn = null, nextBtn = null, zoom = null, zoomImg = null, zoomPlaque = null;
-  var opener = null, zoomIndex = -1, current = 0, wheelLock = 0, scrollRaf = 0, observer = null;
+  var opener = null, zoomIndex = -1, current = 0, wheelLock = 0, scrollRaf = 0;
 
   function txt(v) { return v == null ? '' : String(v).trim(); }
   function pad(n) { return n < 10 ? '0' + n : String(n); }
@@ -27,13 +31,20 @@
     if (text != null) n.textContent = text;
     return n;
   }
+  function icon(path) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + path + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+  function lights(item) {
+    item.appendChild(el('span', 'mz-wash'));
+    item.appendChild(el('span', 'mz-floorglow'));
+    item.appendChild(el('span', 'mz-lamp'));
+  }
 
   /* ---------- membangun galeri (sekali, saat pertama dibuka) ---------- */
   function plaque(w, i, extraCls) {
     var p = el('div', 'mz-plaque' + (extraCls ? ' ' + extraCls : ''));
     p.appendChild(el('span', 'mz-no', 'No. ' + pad(i + 1)));
     p.appendChild(el('span', 'mz-title', txt(w.title) || 'Tanpa judul'));
-    p.appendChild(el('span', 'mz-artist', txt(data.artist) + (data.year ? ', ' + txt(data.year) : '')));
     if (txt(w.medium)) p.appendChild(el('span', 'mz-medium', txt(w.medium)));
     return p;
   }
@@ -43,51 +54,38 @@
     r.setAttribute('aria-hidden', 'true');
     r.innerHTML =
       '<svg viewBox="0 0 240 60" preserveAspectRatio="none" focusable="false">' +
-      '<path d="M14 14 Q120 46 226 14" fill="none" stroke="#9E2A33" stroke-width="5" stroke-linecap="round"/>' +
-      '<path d="M14 14 Q120 46 226 14" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1.5" stroke-linecap="round"/>' +
+      '<path d="M14 14 Q120 44 226 14" fill="none" stroke="#8E2630" stroke-width="5" stroke-linecap="round"/>' +
       '</svg><span class="mz-post mz-post-l"></span><span class="mz-post mz-post-r"></span>';
     return r;
   }
 
   function build() {
-    root = el('div', 'museum');
+    root = el('div', 'museum' + (hasSDA ? ' has-sda' : ''));
     root.id = 'museum';
     root.setAttribute('role', 'dialog');
     root.setAttribute('aria-modal', 'true');
-    root.setAttribute('aria-label', txt(data.kicker) + ': ' + txt(data.title));
+    root.setAttribute('aria-label', 'Pameran: ' + txt(data.title));
     root.hidden = true;
 
-    var top = el('div', 'mz-top');
-    var exit = el('button', 'mz-exit');
-    exit.type = 'button';
-    exit.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
-    exit.appendChild(el('span', null, txt(data.exitLabel) || 'Keluar'));
-    exit.addEventListener('click', close);
-    var brand = el('p', 'mz-brand');
-    brand.appendChild(el('span', 'mz-brand-k', txt(data.kicker)));
-    brand.appendChild(el('span', 'mz-brand-t', txt(data.title)));
-    top.appendChild(brand);
-    top.appendChild(exit);
-    root.appendChild(top);
-
     root.appendChild(el('div', 'mz-rail'));
+    root.appendChild(el('div', 'mz-floor'));
 
     hall = el('div', 'mz-hall');
     hall.setAttribute('tabindex', '-1');
 
     // Dinding pembuka
     var intro = el('section', 'mz-item mz-wall mz-intro');
-    intro.appendChild(el('span', 'mz-lamp'));
+    lights(intro);
     var introText = el('div', 'mz-wall-text');
-    introText.appendChild(el('p', 'mz-kicker', txt(data.kicker)));
     introText.appendChild(el('h2', 'mz-hero', txt(data.title)));
-    introText.appendChild(el('p', 'mz-sub', txt(data.subtitle)));
-    introText.appendChild(el('span', 'mz-rule'));
-    introText.appendChild(el('p', 'mz-meta', txt(data.meta)));
-    var hint = el('p', 'mz-hint');
-    hint.appendChild(el('span', null, txt(data.enterHint)));
-    hint.appendChild(el('span', 'mz-hint-arrow', '→'));
-    introText.appendChild(hint);
+    if (txt(data.subtitle)) introText.appendChild(el('p', 'mz-sub', txt(data.subtitle)));
+    if (txt(data.meta)) introText.appendChild(el('p', 'mz-meta', txt(data.meta)));
+    if (txt(data.enterHint)) {
+      var hint = el('p', 'mz-hint');
+      hint.appendChild(el('span', null, txt(data.enterHint)));
+      hint.appendChild(el('span', 'mz-hint-arrow', '→'));
+      introText.appendChild(hint);
+    }
     intro.appendChild(introText);
     var bench = el('span', 'mz-bench');
     bench.setAttribute('aria-hidden', 'true');
@@ -97,9 +95,8 @@
     // Karya
     data.works.forEach(function (w, i) {
       var fig = el('figure', 'mz-item mz-work frame-' + FRAMES[i % FRAMES.length]);
-      fig.setAttribute('data-index', String(i));
-      fig.appendChild(el('span', 'mz-lamp'));
-      fig.appendChild(el('span', 'mz-glow'));
+      lights(fig);
+      var piece = el('div', 'mz-piece');
       var btn = el('button', 'mz-frame');
       btn.type = 'button';
       btn.setAttribute('aria-label', 'Lihat lebih dekat: ' + (txt(w.title) || 'karya ' + (i + 1)));
@@ -107,12 +104,12 @@
       var img = el('img');
       img.src = txt(w.src);
       img.alt = txt(w.alt) || ('Karya nomor ' + (i + 1) + ': ' + txt(w.title));
-      img.loading = i < 3 ? 'eager' : 'lazy';
+      img.loading = i < 2 ? 'eager' : 'lazy';
       img.decoding = 'async';
       mat.appendChild(img);
       btn.appendChild(mat);
+      btn.appendChild(el('span', 'mz-dim'));
       btn.addEventListener('click', function () { openZoom(i); });
-      var piece = el('div', 'mz-piece');
       piece.appendChild(btn);
       var cap = el('figcaption');
       cap.appendChild(plaque(w, i));
@@ -125,32 +122,38 @@
 
     // Dinding penutup
     var outro = el('section', 'mz-item mz-wall mz-outro');
-    outro.appendChild(el('span', 'mz-lamp'));
+    lights(outro);
     var outroText = el('div', 'mz-wall-text');
     outroText.appendChild(el('h2', 'mz-closing', txt(data.closingTitle)));
-    outroText.appendChild(el('span', 'mz-rule'));
-    outroText.appendChild(el('p', 'mz-note', txt(data.closingNote)));
+    if (txt(data.closingNote)) outroText.appendChild(el('p', 'mz-note', txt(data.closingNote)));
     var back = el('button', 'mz-back', txt(data.backLabel) || 'Kembali');
     back.type = 'button';
     back.addEventListener('click', close);
     outroText.appendChild(back);
     outro.appendChild(outroText);
     hall.appendChild(outro);
-
     root.appendChild(hall);
-    root.appendChild(el('div', 'mz-floor'));
+
+    // Tombol keluar
+    var exit = el('button', 'mz-exit');
+    exit.type = 'button';
+    exit.setAttribute('aria-label', txt(data.exitLabel) || 'Keluar');
+    exit.innerHTML = icon('M6 6l12 12M18 6L6 18');
+    exit.appendChild(el('span', null, txt(data.exitLabel) || 'Keluar'));
+    exit.addEventListener('click', close);
+    root.appendChild(exit);
 
     // Navigasi bawah
     var nav = el('div', 'mz-nav');
     prevBtn = el('button', 'mz-arrow mz-prev');
     prevBtn.type = 'button';
     prevBtn.setAttribute('aria-label', txt(data.prevLabel) || 'Sebelumnya');
-    prevBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    prevBtn.innerHTML = icon('M15 5l-7 7 7 7');
     prevBtn.addEventListener('click', function () { go(current - 1); });
     nextBtn = el('button', 'mz-arrow mz-next');
     nextBtn.type = 'button';
     nextBtn.setAttribute('aria-label', txt(data.nextLabel) || 'Berikutnya');
-    nextBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    nextBtn.innerHTML = icon('M9 5l7 7-7 7');
     nextBtn.addEventListener('click', function () { go(current + 1); });
     var mid = el('div', 'mz-count');
     counter = el('span', 'mz-count-txt');
@@ -174,7 +177,7 @@
     var zoomClose = el('button', 'mz-zoom-close');
     zoomClose.type = 'button';
     zoomClose.setAttribute('aria-label', 'Tutup tampilan dekat');
-    zoomClose.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    zoomClose.innerHTML = icon('M6 6l12 12M18 6L6 18');
     zoomClose.addEventListener('click', closeZoom);
     var zoomBody = el('div', 'mz-zoom-body');
     zoomImg = el('img', 'mz-zoom-img');
@@ -190,17 +193,6 @@
     items = Array.prototype.slice.call(hall.querySelectorAll('.mz-item'));
     hall.addEventListener('scroll', onScroll, { passive: true });
     hall.addEventListener('wheel', onWheel, { passive: false });
-
-    // Lampu sorot menyala saat karya berada di tengah layar.
-    if ('IntersectionObserver' in window) {
-      observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) { if (en.isIntersecting) en.target.classList.add('is-lit'); });
-      }, { root: hall, threshold: 0.55 });
-      items.forEach(function (it) { observer.observe(it); });
-    } else {
-      items.forEach(function (it) { it.classList.add('is-lit'); });
-    }
-
     document.body.appendChild(root);
   }
 
@@ -214,17 +206,14 @@
   }
 
   function setCurrent(i) {
+    if (i === current && counter.textContent) return;
     current = i;
     var last = items.length - 1;
     prevBtn.disabled = i <= 0;
     nextBtn.disabled = i >= last;
-    var label;
-    if (i === 0) label = 'Pintu masuk';
-    else if (i === last) label = 'Pintu keluar';
-    else label = 'Karya ' + pad(i) + ' / ' + pad(works.length);
-    if (counter.textContent !== label) counter.textContent = label;
+    counter.textContent = i === 0 ? 'Pintu masuk' : i === last ? 'Pintu keluar' : pad(i) + ' / ' + pad(works.length);
     progress.style.transform = 'scaleX(' + (last ? i / last : 1) + ')';
-    items.forEach(function (it, k) { it.classList.toggle('is-current', k === i); });
+    if (!hasSDA) items.forEach(function (it, k) { it.classList.toggle('is-current', k === i); });
   }
 
   function onScroll() {
@@ -233,10 +222,10 @@
       scrollRaf = 0;
       var mid = hall.scrollLeft + hall.clientWidth / 2;
       var best = 0, bestD = Infinity;
-      items.forEach(function (it, k) {
-        var d = Math.abs(it.offsetLeft + it.offsetWidth / 2 - mid);
+      for (var k = 0; k < items.length; k++) {
+        var d = Math.abs(items[k].offsetLeft + items[k].offsetWidth / 2 - mid);
         if (d < bestD) { bestD = d; best = k; }
-      });
+      }
       if (best !== current) setCurrent(best);
     });
   }
@@ -247,7 +236,7 @@
     e.preventDefault();
     var now = Date.now();
     if (now < wheelLock || Math.abs(e.deltaY) < 8) return;
-    wheelLock = now + 520;
+    wheelLock = now + 560;
     go(current + (e.deltaY > 0 ? 1 : -1));
   }
 
@@ -260,7 +249,8 @@
     zoomPlaque.innerHTML = '';
     zoomPlaque.appendChild(plaque(w, i, 'is-large'));
     zoom.hidden = false;
-    zoom.offsetWidth; // mulai transisi dari keadaan tertutup
+    zoom.classList.remove('is-open');
+    void zoom.offsetWidth;
     zoom.classList.add('is-open');
     zoom.querySelector('.mz-zoom-close').focus();
   }
@@ -278,12 +268,10 @@
     opener = fromBtn || document.activeElement;
     root.hidden = false;
     document.documentElement.classList.add('museum-open');
-    root.offsetWidth;
-    root.classList.add('is-open');
-    items.forEach(function (it) { it.classList.remove('is-lit'); });
+    counter.textContent = '';
     go(0, true);
-    if (!observer) items.forEach(function (it) { it.classList.add('is-lit'); });
-    else window.setTimeout(function () { items[0].classList.add('is-lit'); }, 350);
+    void root.offsetWidth;
+    root.classList.add('is-open');
     window.setTimeout(function () { root.querySelector('.mz-exit').focus({ preventScroll: true }); }, 60);
   }
 
@@ -298,7 +286,7 @@
         try { opener.focus({ preventScroll: true }); } catch (e) { opener.focus(); }
       }
     };
-    if (reduceMQ.matches) finish(); else window.setTimeout(finish, 420);
+    if (reduceMQ.matches) finish(); else window.setTimeout(finish, 480);
   }
 
   function isOpen() { return root && !root.hidden && root.classList.contains('is-open'); }
@@ -317,8 +305,9 @@
     else if (e.key === 'Home') { e.preventDefault(); go(0); }
     else if (e.key === 'End') { e.preventDefault(); go(items.length - 1); }
     else if (e.key === 'Tab') {
-      // Fokus tetap di dalam galeri.
-      var f = Array.prototype.slice.call(root.querySelectorAll('button:not([disabled])')).filter(function (b) { return b.offsetParent !== null && !b.closest('.mz-zoom'); });
+      var f = Array.prototype.slice.call(root.querySelectorAll('button:not([disabled])')).filter(function (b) {
+        return b.offsetParent !== null && !b.closest('.mz-zoom');
+      });
       if (!f.length) return;
       var first = f[0], last = f[f.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -334,5 +323,10 @@
     open(t);
   });
 
-  window.addEventListener('resize', function () { if (isOpen()) go(current, true); });
+  var resizeTimer = 0;
+  window.addEventListener('resize', function () {
+    if (!isOpen()) return;
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(function () { go(current, true); }, 150);
+  });
 })();

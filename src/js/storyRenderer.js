@@ -76,6 +76,24 @@
       '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="16" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
   };
 
+  /* Stiker kecil per bab, dipilih lewat `sticker` di data bab. */
+  var STICKERS = {
+    icecream:
+      '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M33 50 50 95 67 50z" fill="#F4CF57" stroke="#1F2347" stroke-width="3" stroke-linejoin="round"/><path d="M41 58l17 13M44 72l10 8M59 58 42 71M56 72l-10 8" stroke="#B8892A" stroke-width="2" stroke-linecap="round"/><circle cx="40" cy="44" r="13" fill="#F7C9BC" stroke="#1F2347" stroke-width="3"/><circle cx="60" cy="44" r="13" fill="#FFFDF7" stroke="#1F2347" stroke-width="3"/><circle cx="50" cy="30" r="14" fill="#F3A98F" stroke="#1F2347" stroke-width="3"/><path d="M44 29c1.5 1.6 3.5 1.6 5 0M52 29c1.5 1.6 3.5 1.6 5 0" stroke="#1F2347" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="42" cy="34" rx="3" ry="1.8" fill="#E0533A" opacity=".5"/><ellipse cx="59" cy="34" rx="3" ry="1.8" fill="#E0533A" opacity=".5"/><circle cx="55" cy="13" r="5" fill="#E0533A" stroke="#1F2347" stroke-width="2.5"/><path d="M56 8c2-4 6-5 9-4" fill="none" stroke="#1F2347" stroke-width="2.5" stroke-linecap="round"/></svg>',
+    cheese:
+      '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M12 56 76 26l14 30z" fill="#FBE7A1" stroke="#1F2347" stroke-width="3" stroke-linejoin="round"/><path d="M12 56h78v28H12z" fill="#F4CF57" stroke="#1F2347" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="74" r="4.5" fill="#D9AE3C"/><circle cx="78" cy="68" r="5" fill="#D9AE3C"/><circle cx="66" cy="45" r="3.5" fill="#E9C463"/><circle cx="48" cy="46" r="2.5" fill="#E9C463"/><circle cx="43" cy="68" r="2.6" fill="#1F2347"/><circle cx="57" cy="68" r="2.6" fill="#1F2347"/><path d="M46 74c2.2 2.4 5.8 2.4 8 0" stroke="#1F2347" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="38" cy="74" rx="3" ry="1.8" fill="#E0533A" opacity=".45"/><ellipse cx="62" cy="74" rx="3" ry="1.8" fill="#E0533A" opacity=".45"/></svg>',
+    ramen:
+      '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M58 42 86 10M65 44l27-30" stroke="#B8892A" stroke-width="4.5" stroke-linecap="round"/><path d="M28 34c-4-6 4-8 0-14M42 31c-4-6 4-8 0-14" stroke="#1F2347" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".45"/><path d="M12 50h76c0 21-17 36-38 36S12 71 12 50z" fill="#2B4AA8" stroke="#1F2347" stroke-width="3" stroke-linejoin="round"/><path d="M22 62h56" stroke="#FFFDF7" stroke-width="3" stroke-dasharray="3 6" stroke-linecap="round"/><ellipse cx="50" cy="50" rx="38" ry="8" fill="#FBE7A1" stroke="#1F2347" stroke-width="3"/><ellipse cx="36" cy="47" rx="9" ry="5.5" fill="#FFFDF7" stroke="#1F2347" stroke-width="2"/><circle cx="36" cy="47" r="3.2" fill="#F4CF57"/><circle cx="60" cy="47" r="6" fill="#FFFDF7" stroke="#1F2347" stroke-width="2"/><path d="M57 47c0-2.4 3.4-3 4.2-.8.8 2-1 3.8-2.8 3" stroke="#E0533A" stroke-width="1.8" fill="none"/></svg>',
+    heart:
+      '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M50 88S12 65 12 38c0-12 9-21 21-21 7.5 0 13 4 17 10 4-6 9.5-10 17-10 12 0 21 9 21 21 0 27-38 50-38 50z" fill="#E0533A" stroke="#1F2347" stroke-width="3" stroke-linejoin="round"/><path d="M27 35c2-6 7-9 12-8" stroke="#FFFDF7" stroke-width="4" fill="none" stroke-linecap="round" opacity=".75"/><path d="M8 14l5 5M92 14l-5 5M50 4v7" stroke="#1F2347" stroke-width="2.6" stroke-linecap="round"/></svg>',
+    plane:
+      '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M6 84c8 2 16-1 22-8s14-9 20-6" stroke="#1F2347" stroke-width="2.4" stroke-dasharray="4 5" fill="none" stroke-linecap="round"/><path d="M14 46 92 14 66 82 50 58z" fill="#FFFDF7" stroke="#1F2347" stroke-width="3" stroke-linejoin="round"/><path d="M50 58 92 14 42 64z" fill="#B5D0F0" stroke="#1F2347" stroke-width="3" stroke-linejoin="round"/><path d="M42 64 50 58l-2 12z" fill="#93A8EA" stroke="#1F2347" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+    pencil:
+      '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g transform="rotate(-38 50 50)"><rect x="20" y="40" width="52" height="20" fill="#F4CF57" stroke="#1F2347" stroke-width="3"/><path d="M20 46.5h52M20 53.5h52" stroke="#C9A23B" stroke-width="2"/><path d="M72 40l18 10-18 10z" fill="#F7E3C0" stroke="#1F2347" stroke-width="3" stroke-linejoin="round"/><path d="M84 46.7 90 50l-6 3.3z" fill="#1F2347"/><rect x="8" y="40" width="12" height="20" rx="4" fill="#F3A98F" stroke="#1F2347" stroke-width="3"/></g><path d="M14 88c10-6 18 4 28-2" stroke="#1F2347" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".55"/></svg>',
+    stamp:
+      '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M14 10h72v80H14z" fill="#FFFDF7" stroke="#1F2347" stroke-width="3" stroke-dasharray="5 3.4"/><path d="M22 18h56v52H22z" fill="#F7C9BC"/><path d="M50 60S34 50 34 38c0-5 4-9 9-9 3 0 5.5 1.6 7 4 1.5-2.4 4-4 7-4 5 0 9 4 9 9 0 12-16 22-16 22z" fill="#E0533A" stroke="#1F2347" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 80h30" stroke="#1F2347" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><circle cx="72" cy="80" r="4" fill="none" stroke="#1F2347" stroke-width="2"/></svg>'
+  };
+
   /* ---------- helpers ---------- */
   function hasText(v) {
     return typeof v === 'string' ? v.trim().length > 0 : v != null && String(v).trim().length > 0;
@@ -476,6 +494,14 @@
     return node;
   }
 
+  function stickerEl(ch, cls) {
+    var markup = ch && ch.sticker && STICKERS[ch.sticker];
+    if (!markup) return null;
+    var node = el('span', { className: 'sticker' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' });
+    node.appendChild(svg(markup));
+    return node;
+  }
+
   /* ---------- chapter openings ---------- */
   function openingLetter(ch, book) {
     var shell = createPage({ className: 'page page-letter', chapterName: chapterLabel(ch), dotColor: ch.color, tab: ch, anchor: ch.id + ':open' });
@@ -483,6 +509,8 @@
       headingTitle(ch, book, 'letter-title'),
       svg(ICONS.endpaperWave)
     ]));
+    var st = stickerEl(ch, 'sticker-letter');
+    if (st) shell.inner.appendChild(st);
     return { shell: shell, allowsFlow: true };
   }
 
@@ -516,6 +544,8 @@
       headingKicker(ch),
       headingTitle(ch, book)
     ]));
+    var st = stickerEl(ch, 'sticker-band');
+    if (st) shell.inner.appendChild(st);
     return { shell: shell, allowsFlow: true };
   }
 
@@ -557,6 +587,8 @@
       collage.appendChild(el('div', { className: 'col-ticket' }, ticket));
     }
     inner.appendChild(collage);
+    var st = stickerEl(ch, 'sticker-collage');
+    if (st) inner.appendChild(st);
     return { shell: shell, allowsFlow: false };
   }
 
@@ -704,7 +736,7 @@
     var pause = createPage({ className: 'page page-pause', chapterName: chapterLabel(ch), dotColor: ch.color, tab: ch, anchor: ch.id + ':open' });
     var pauseChildren = [headingKicker(ch, 'kicker-tomato'), headingTitle(ch, book)];
     if (hasText(ch.pauseLine)) pauseChildren.push(el('p', { className: 'pause-line', text: trimText(ch.pauseLine) }));
-    pauseChildren.push(svg(ICONS.pauseWave));
+    pauseChildren.push(stickerEl(ch) || svg(ICONS.pauseWave));
     pause.inner.appendChild(el('div', { className: 'pause' }, pauseChildren));
 
     var n = ch.note || {};

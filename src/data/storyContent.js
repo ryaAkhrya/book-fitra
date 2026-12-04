@@ -27,7 +27,7 @@
  */
 window.STORY_CONTENT = {
   book: {
-    pageTitle: 'Buku cerita kecil untuk kamu',
+    pageTitle: 'Dear Nini',
     srTitle: 'Buku cerita kecil',
     spineTitle: 'cerita kecil',
     kicker: '',
@@ -78,6 +78,7 @@ window.STORY_CONTENT = {
     {
       id: 'dear',
       layout: 'letter',
+      sticker: 'stamp',
       tocTitle: 'Dear Nini',
       tabLabel: 'Dear Nini',
       tabShort: 'Dear',
@@ -99,7 +100,7 @@ window.STORY_CONTENT = {
       tabShort: 'Prologue',
       tabMini: 'P',
       color: '#F4CF57',
-      heading: 'PROLOGUE',
+      heading: 'Prologue',
       title: `Every story has its own beginning.`,
       runningHead: 'Prologue',
       dateNote: '11 Juli 2026',
@@ -133,7 +134,8 @@ window.STORY_CONTENT = {
       tabShort: 'Ch. I',
       tabMini: 'I',
       color: '#F3A98F',
-      heading: 'CHAPTER I',
+      heading: 'Chapter I',
+      sticker: 'icecream',
       title: 'Once Upon a Time',
       blocks: [
         { type: 'p', text: `Sebenernya aku selalu kepikiran buat ngajak kamu ke tempat yang lebih bagus sebagai awal pertemuan kita. Tapi waktu itu mata kamu katanya lagi bintitan. Lagian, cantik-cantik bintitan. Kebetulan aku punya obatnya, jadi langsung aja nawarin tanpa pikir panjang.` },
@@ -154,7 +156,8 @@ window.STORY_CONTENT = {
       tabShort: 'Ch. II',
       tabMini: 'II',
       color: '#B5D0F0',
-      heading: 'CHAPTER II',
+      heading: 'Chapter II',
+      sticker: 'cheese',
       title: 'Little Things About You',
       blocks: [
         { type: 'p', text: `Cantik itu hal yang mutlak dari kamu. Tapi kalau ditanya apa yang paling aku suka, mungkin jawabannya lebih dari sekadar itu. Kamu orangnya nggak ribet, seru buat diajak ngobrol, dan punya banyak ketertarikan terhadap berbagai hal. Rasanya nggak pernah kehabisan bahan buat dibicarakan sama kamu. Bahkan meskipun kita belum banyak melakukan hal-hal menarik bersama, aku selalu merasa ada banyak hal yang bisa dieksplorasi bareng kamu nantinya.` },
@@ -178,8 +181,8 @@ window.STORY_CONTENT = {
           body: `Mau rambut pendek atau panjang, pakai kerudung atau nggak, berkacamata ataupun tanpa kacamata, pakai makeup ataupun nggak, aku nggak tahu harus memilih versi yang mana. Sepertinya memang nggak ada versi kamu yang nggak aku suka. Pokoknya, u da real art. Kayak yang selalu aku bilang, Mona Lisa kalau dijejerin sama foto kamu pasti jadi MONAngis karena ada yang lebih indah dari dia. What a craftsmanship.`,
           // Dua foto sejajar di dalam lipatan: kiri foto dia, kanan Mona Lisa yang nangis (animasi berulang)
           pair: {
-            left: { src: 'assets/story/agni-portrait.jpg', alt: 'Foto Agni', caption: 'karya asli' },
-            right: { src: 'assets/story/monalisa-face.jpg', alt: 'Lukisan Mona Lisa yang sedang menangis', caption: 'Mona Lisa, lagi nangis' }
+            left: { src: 'assets/story/agni-portrait.jpg', alt: 'Foto Agni' },
+            right: { src: 'assets/story/monalisa-face.jpg', alt: 'Lukisan Mona Lisa yang sedang menangis' }
           },
           museumButtonLabel: 'Lanjut ke pameran'
         }
@@ -194,7 +197,8 @@ window.STORY_CONTENT = {
       tabShort: 'Ch. III',
       tabMini: 'III',
       color: '#93A8EA',
-      heading: 'CHAPTER III',
+      heading: 'Chapter III',
+      sticker: 'ramen',
       title: 'Our Little Memories',
       collage: {
         heroPhoto: {
@@ -261,7 +265,8 @@ window.STORY_CONTENT = {
       tabMini: 'IV',
       color: '#5F7BD6',
       tabInk: '#FFF6E6',
-      heading: 'CHAPTER IV',
+      heading: 'Chapter IV',
+      sticker: 'heart',
       title: 'I Hope You Know',
       blocks: [
         { type: 'p', text: `Aku tahu mungkin apa yang kita jalanin selama ini terasa terlalu lama dan terlalu bertele-tele buat kamu. Tapi kayak yang selalu aku bilang, sebenernya aku nggak pernah bingung soal keinginanku untuk sama kamu. Aku cuma pengen memastikan apakah aku benar-benar orang yang kamu mau. Jadi, semua yang aku lakuin sampai saat ini juga merupakan bentuk usaha aku buat bikin kamu yakin.` },
@@ -292,7 +297,8 @@ window.STORY_CONTENT = {
       tabMini: 'V',
       color: '#2B4AA8',
       tabInk: '#FFF6E6',
-      heading: 'CHAPTER V',
+      heading: 'Chapter V',
+      sticker: 'plane',
       title: 'Someday, Somewhere',
       blocks: [
         { type: 'p', text: `Semenjak kenal kamu, aku jadi tahu banyak hal, mulai dari jalan yang belum pernah aku lewati, makanan yang belum pernah aku coba, sampai tempat yang belum pernah aku singgahi. Karena itu, sekarang aku punya keinginan untuk pergi ke tempat yang jauh, nemuin banyak cerita di jalan, dan nyobain makanan yang nggak pernah kepikiran buat dicoba.` },
@@ -308,7 +314,8 @@ window.STORY_CONTENT = {
       tabLabel: 'Chapter VI: The Next Chapter',
       tabShort: 'Ch. VI',
       tabMini: 'VI',
-      heading: 'CHAPTER VI',
+      heading: 'Chapter VI',
+      sticker: 'pencil',
       title: 'The Next Chapter',
       color: '#E0533A',
       tabInk: '#FFF6E6',
@@ -326,13 +333,10 @@ window.STORY_CONTENT = {
    * Tiap karya: src foto, judul plakat, dan medium. Urutan = urutan di dinding galeri.
    */
   museum: {
-    kicker: 'Pameran Tunggal',
     title: 'Agni',
     subtitle: 'Mahakarya yang bikin Mona Lisa nangis',
     meta: '17 karya · Koleksi pribadi Alfitra N.M · 2026',
-    enterHint: 'geser atau pakai tombol panah untuk keliling galeri',
-    artist: 'Agni',
-    year: '2026',
+    enterHint: 'geser buat masuk',
     exitLabel: 'Keluar dari pameran',
     prevLabel: 'Karya sebelumnya',
     nextLabel: 'Karya berikutnya',

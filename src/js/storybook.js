@@ -38,10 +38,14 @@
     }
     return frames;
   }
-  /** Face visibility that flips exactly at the halfway (90°) mark. */
+  /**
+   * Face swap exactly at the halfway (90°) mark. Uses opacity (runs on the GPU) rather than
+   * visibility: visibility is inherited, so animating it restyles every element on the page
+   * on every frame of the turn.
+   */
   function faceFrames(visibleFirst) {
-    var a = visibleFirst ? 'visible' : 'hidden', b = visibleFirst ? 'hidden' : 'visible';
-    return [{ visibility: a, offset: 0 }, { visibility: a, offset: .5 }, { visibility: b, offset: .5 }, { visibility: b, offset: 1 }];
+    var a = visibleFirst ? 1 : 0, b = visibleFirst ? 0 : 1;
+    return [{ opacity: a, offset: 0 }, { opacity: a, offset: .5 }, { opacity: b, offset: .5 }, { opacity: b, offset: 1 }];
   }
   function r2(n) { return Math.round(n * 100) / 100; }
 
@@ -81,7 +85,7 @@
   }
   function sheenFrames() {
     return sample(function (t, e) {
-      return { opacity: r2(Math.sin(Math.PI * e) * .9), backgroundPosition: r2(110 - 120 * e) + '% 0' };
+      return { opacity: r2(Math.sin(Math.PI * e) * .9), transform: 'translateX(' + r2(25 - 50 * e) + '%)' };
     });
   }
   /** Cover swing; on phones the cover fades as it passes the spine. */
@@ -226,7 +230,7 @@
     var dur = 520;
     var gap = items.length > 1 ? Math.max(28, Math.min(80, (budget - startDelay - dur) / (items.length - 1))) : 0;
     items.forEach(function (el, i) {
-      el.animate([{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }], { duration: dur, delay: startDelay + i * gap, easing: EASE_SOFT, fill: 'backwards' });
+      el.animate([{ opacity: 0, translate: '0 16px' }, { opacity: 1, translate: '0 -2px', offset: .7 }, { opacity: 1, translate: '0 0' }], { duration: dur, delay: startDelay + i * gap, easing: EASE_SOFT, fill: 'backwards' });
     });
     if (!first) return;
     $$('.draw', p).forEach(function (path) {
@@ -242,7 +246,15 @@
       ], { duration: 1100, delay: startDelay + 700 + i * 650, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'backwards' });
     });
     $$('.develop', p).forEach(function (ph, i) {
-      ph.animate([{ filter: 'saturate(.1) brightness(1.5) blur(2px)', opacity: .5 }, { filter: 'saturate(1) brightness(1) blur(0px)', opacity: 1 }], { duration: 650, delay: startDelay + 300 + i * 120, easing: 'ease-out', fill: 'backwards' });
+      ph.animate([{ opacity: .4, scale: '1.04' }, { opacity: 1, scale: '1' }], { duration: 700, delay: startDelay + 300 + i * 120, easing: 'ease-out', fill: 'backwards' });
+    });
+    $$('.sticker', p).forEach(function (st, i) {
+      st.animate([
+        { opacity: 0, scale: '1.6', translate: '0 -10px' },
+        { opacity: 1, scale: '.9', translate: '0 0', offset: .6 },
+        { opacity: 1, scale: '1.04', offset: .8 },
+        { opacity: 1, scale: '1' }
+      ], { duration: 650, delay: startDelay + 520 + i * 120, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'backwards' });
     });
   }
 
@@ -353,7 +365,7 @@
     else revealPage(pages[0], 420, DUR.open - 60);
     anims[0].onfinish = done;
   }
-  openBtn.addEventListener('click', openBook);
+  openBtn.addEventListener('click', function () { if (!booted) boot(); openBook(); });
 
   function closeBook() {
     if (state.busy || !state.open) return;
@@ -499,6 +511,16 @@
     }
   });
 
+  /* ---------- stiker: diketuk = goyang ---------- */
+  document.addEventListener('click', function (e) {
+    var st = e.target.closest ? e.target.closest('.sticker') : null;
+    if (!st || reduce()) return;
+    st.animate([
+      { rotate: '0deg', scale: '1' }, { rotate: '-16deg', scale: '1.15', offset: .25 },
+      { rotate: '12deg', scale: '1.08', offset: .5 }, { rotate: '-6deg', scale: '1.03', offset: .75 }, { rotate: '0deg', scale: '1' }
+    ], { duration: 650, easing: 'ease-out', composite: 'add' });
+  });
+
   /* ---------- kejutan kecil ---------- */
   function setDiscovery(btn, open, silent) {
     var host = btn.closest('.discovery');
@@ -568,24 +590,28 @@
 
   /* ---------- mulai ---------- */
   if (spreadMQ.addEventListener) spreadMQ.addEventListener('change', applyMode); else if (spreadMQ.addListener) spreadMQ.addListener(applyMode);
-  applyMode();
+  // Tunggu font siap (maks 1,8 detik) supaya halaman cukup disusun sekali saja.
+  var booted = false;
+  function boot() { if (booted) return; booted = true; applyMode(); }
+  if (document.fonts && document.fonts.ready) {
+    var faces = ['400 1em "Alegreya Sans"', '700 1em "Alegreya Sans"', '650 1em Fraunces', 'italic 600 1em Fraunces', '400 1em Kalam', '700 1em Kalam'];
+    Promise.all(faces.map(function (f) { return document.fonts.load(f).catch(function () {}); })).then(boot, boot);
+    window.setTimeout(boot, 1800);
+  } else {
+    boot();
+  }
 
   var resizeTimer = null;
   window.addEventListener('resize', function () {
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(relayoutIfNeeded, 220);
   });
-  // Web fonts change text metrics; lay the pages out again once they are ready.
-  if (document.fonts && document.fonts.ready) {
+  // Font yang telat dimuat: susun ulang hanya selama buku masih tertutup (tidak mengganggu saat membaca).
+  if (document.fonts && document.fonts.addEventListener) {
     var fontTimer = null;
-    var rebuildWhenIdle = function () {
+    document.fonts.addEventListener('loadingdone', function () {
       window.clearTimeout(fontTimer);
-      fontTimer = window.setTimeout(function () {
-        if (state.busy) rebuildWhenIdle(); else rebuild();
-      }, 60);
-    };
-    document.fonts.ready.then(rebuildWhenIdle);
-    // Some font faces only start loading once text using them is laid out.
-    if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', rebuildWhenIdle);
+      fontTimer = window.setTimeout(function () { if (booted && !state.open && !state.busy) rebuild(); }, 120);
+    });
   }
 })();
