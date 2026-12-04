@@ -1,8 +1,6 @@
 (function () {
   'use strict';
 
-  var SVG_NS = 'http://www.w3.org/2000/svg';
-
   var CONCEPT_SVGS = {
     'sunset-walk':
       '<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' +
@@ -77,32 +75,27 @@
       '<path d="M66 50h6c6 0 9 4 9 8s-4 9-11 9h-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>' +
       '<path d="M34 34c-4-6 4-8 0-14M46 34c-4-6 4-8 0-14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
       '<path d="M14 84h66" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>',
+    followUser:
+      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 19.5c.8-3.4 3.4-5.2 6.5-5.2s5.7 1.8 6.5 5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19 7v6M16 10h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    flourish:
+      '<svg viewBox="0 0 120 40" aria-hidden="true" focusable="false"><path d="M8 20c18-14 30 12 52 0s34-14 52 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="60" cy="20" r="3.5" fill="currentColor"/></svg>',
     audioNote:
       '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="16" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
   };
 
+  /* ---------- helpers ---------- */
   function hasText(v) {
     return typeof v === 'string' ? v.trim().length > 0 : v != null && String(v).trim().length > 0;
   }
-
-  function trimText(v) {
-    return v == null ? '' : String(v).trim();
-  }
-
+  function trimText(v) { return v == null ? '' : String(v).trim(); }
   function isRealName(val, token) {
     var t = trimText(val);
     return t.length > 0 && t.toUpperCase() !== token.toUpperCase();
   }
-
   function normalizeParagraphs(input) {
-    if (Array.isArray(input)) {
-      return input.map(trimText).filter(Boolean);
-    }
+    if (Array.isArray(input)) return input.map(trimText).filter(Boolean);
     if (typeof input === 'string') {
-      return input
-        .split(/\r?\n\s*\r?\n/)
-        .map(function (s) { return s.trim(); })
-        .filter(Boolean);
+      return input.split(/\r?\n\s*\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
     }
     return [];
   }
@@ -115,11 +108,8 @@
         if (val === undefined || val === null || val === false) return;
         if (k === 'className') node.className = val;
         else if (k === 'text') node.textContent = val;
-        else if (k === 'html') node.innerHTML = val;
         else if (k === 'style' && typeof val === 'object') {
-          Object.keys(val).forEach(function (sk) {
-            node.style.setProperty(sk, val[sk]);
-          });
+          Object.keys(val).forEach(function (sk) { node.style.setProperty(sk, val[sk]); });
         } else if (val === true) node.setAttribute(k, '');
         else node.setAttribute(k, String(val));
       });
@@ -134,66 +124,49 @@
     return node;
   }
 
-  function createSvgFromMarkup(markup) {
+  function svg(markup) {
     var tpl = document.createElement('template');
     tpl.innerHTML = markup;
     return tpl.content.firstChild;
   }
 
-  /**
-   * Resolves `[NAMA DIA]` / `[NAMAMU]` when defined on `book` and renders any
-   * remaining `[...]` placeholders inside `<span class="replace-this-text">`.
-   */
-  function createRichContent(rawText, book) {
+  /** Resolves name tokens and wraps remaining `[...]` placeholders in a highlight span. */
+  function rich(rawText, book) {
     var text = rawText == null ? '' : String(rawText);
     if (book) {
-      if (isRealName(book.recipientName, '[NAMA DIA]')) {
-        text = text.replace(/\[NAMA DIA\]/g, trimText(book.recipientName));
-      }
-      if (isRealName(book.authorName, '[NAMAMU]')) {
-        text = text.replace(/\[NAMAMU\]/gi, trimText(book.authorName));
-      }
+      if (isRealName(book.recipientName, '[NAMA DIA]')) text = text.replace(/\[NAMA DIA\]/g, trimText(book.recipientName));
+      if (isRealName(book.authorName, '[NAMAMU]')) text = text.replace(/\[NAMAMU\]/gi, trimText(book.authorName));
     }
     var frag = document.createDocumentFragment();
     var regex = /\[[^\[\]]+\]/g;
-    var lastIndex = 0;
-    var match;
+    var lastIndex = 0, match;
     while ((match = regex.exec(text)) !== null) {
-      if (match.index > lastIndex) {
-        frag.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
-      }
+      if (match.index > lastIndex) frag.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
       frag.appendChild(el('span', { className: 'replace-this-text', text: match[0] }));
       lastIndex = regex.lastIndex;
     }
-    if (lastIndex < text.length) {
-      frag.appendChild(document.createTextNode(text.slice(lastIndex)));
-    }
+    if (lastIndex < text.length) frag.appendChild(document.createTextNode(text.slice(lastIndex)));
     return frag;
   }
 
-  function appendRichParagraphs(container, paragraphs, book) {
-    normalizeParagraphs(paragraphs).forEach(function (pText) {
-      var p = el('p');
-      p.appendChild(createRichContent(pText, book));
-      container.appendChild(p);
-    });
+  function richEl(tag, attrs, text, book) {
+    var node = el(tag, attrs);
+    node.appendChild(rich(text, book));
+    return node;
   }
 
   function buildSnapMedia(photo, options) {
     options = options || {};
-    var pic = el('span', {
-      className: options.develop ? 'snap-pic develop' : 'snap-pic'
-    });
+    var pic = el('span', { className: options.develop ? 'snap-pic develop' : 'snap-pic' });
     var hasCustomSrc = photo && hasText(photo.src);
-    var fallbackKey = photo && photo.placeholderKey;
-    var fallbackMarkup = fallbackKey && CONCEPT_SVGS[fallbackKey];
+    var fallbackMarkup = photo && photo.placeholderKey && CONCEPT_SVGS[photo.placeholderKey];
 
     function mountPlaceholder() {
       pic.innerHTML = '';
       if (fallbackMarkup) {
         pic.setAttribute('role', 'img');
         pic.setAttribute('aria-label', trimText(photo.placeholderAria || photo.alt || 'Ilustrasi konsep'));
-        pic.appendChild(createSvgFromMarkup(fallbackMarkup));
+        pic.appendChild(svg(fallbackMarkup));
         pic.classList.remove('img-failed');
       } else {
         pic.classList.add('img-failed');
@@ -201,10 +174,7 @@
     }
 
     if (hasCustomSrc) {
-      var img = el('img', {
-        src: trimText(photo.src),
-        alt: trimText(photo.alt || 'Foto kenangan')
-      });
+      var img = el('img', { src: trimText(photo.src), alt: trimText(photo.alt || 'Foto kenangan') });
       img.addEventListener('error', function () {
         mountPlaceholder();
         if (options.onFallback) options.onFallback();
@@ -213,39 +183,518 @@
     } else {
       mountPlaceholder();
     }
-
     return { node: pic, isPlaceholder: !hasCustomSrc };
   }
 
-  function applyTabAttrs(article, chapterCfg) {
-    if (!chapterCfg) return;
-    if (hasText(chapterCfg.tabLabel)) article.setAttribute('data-tab', trimText(chapterCfg.tabLabel));
-    if (hasText(chapterCfg.tabShort)) article.setAttribute('data-tab-short', trimText(chapterCfg.tabShort));
-    if (hasText(chapterCfg.tabMini)) article.setAttribute('data-tab-mini', trimText(chapterCfg.tabMini));
-    if (hasText(chapterCfg.color)) article.setAttribute('data-tab-color', trimText(chapterCfg.color));
+  /* ---------- page shells ---------- */
+  function applyTabAttrs(article, cfg) {
+    if (hasText(cfg.tabLabel)) article.setAttribute('data-tab', trimText(cfg.tabLabel));
+    if (hasText(cfg.tabShort)) article.setAttribute('data-tab-short', trimText(cfg.tabShort));
+    if (hasText(cfg.tabMini)) article.setAttribute('data-tab-mini', trimText(cfg.tabMini));
+    if (hasText(cfg.color)) article.setAttribute('data-tab-color', trimText(cfg.color));
+    if (hasText(cfg.tabInk)) article.setAttribute('data-tab-ink', trimText(cfg.tabInk));
   }
 
   function createPage(opts) {
     var article = el('article', {
       className: opts.className || 'page',
       'data-chapter': opts.chapterName || '',
-      'data-dot': opts.dotColor || '#FFFDF7',
-      'aria-label': opts.ariaLabel || ''
+      'data-dot': opts.dotColor || '#FFFDF7'
     });
     if (opts.locked) article.setAttribute('data-locked', '');
     if (opts.tab) applyTabAttrs(article, opts.tab);
-    return article;
+    if (opts.ariaSuffix) article.setAttribute('data-aria-suffix', opts.ariaSuffix);
+    if (opts.anchor) article.setAttribute('data-anchor', opts.anchor);
+    // The folio is always rendered last visually (CSS `order`), so content can simply be appended.
+    var inner = el('div', { className: 'page-inner' }, folio());
+    article.appendChild(inner);
+    return { page: article, inner: inner };
   }
 
-  function createFolio(num, extraStyle) {
-    return el('p', {
-      className: 'folio',
-      'aria-hidden': 'true',
-      style: extraStyle || null,
-      text: String(num)
+  // Placeholder number keeps the folio at its final height while pages are measured.
+  function folio() { return el('p', { className: 'folio', 'aria-hidden': 'true', text: '00' }); }
+
+  /* ---------- measuring (pages are laid out at their real on-screen size) ---------- */
+  function createMeasurer() {
+    var bookEl = document.getElementById('book');
+    var box = document.getElementById('measure-slot');
+    if (!box && bookEl) {
+      box = el('div', { className: 'slot slot-right measure-slot', id: 'measure-slot', 'aria-hidden': 'true', inert: true });
+      bookEl.appendChild(box);
+    }
+    var current = null;
+    return {
+      mount: function (page) {
+        if (!box) return;
+        if (current && current.parentNode === box) box.removeChild(current);
+        current = page;
+        page.setAttribute('data-side', 'right');
+        box.appendChild(page);
+      },
+      fits: function () {
+        if (!box || !current) return true;
+        return current.scrollHeight <= current.clientHeight + 1;
+      },
+      release: function () {
+        if (current && current.parentNode === box) box.removeChild(current);
+        current = null;
+      }
+    };
+  }
+
+  function chapterLabel(ch) {
+    return trimText(ch.tocTitle || ch.title || '');
+  }
+
+  function headingKicker(ch, extraClass) {
+    return hasText(ch.heading) ? el('p', { className: 'kicker chapter-kicker' + (extraClass ? ' ' + extraClass : ''), text: trimText(ch.heading) }) : null;
+  }
+
+  function headingTitle(ch, book, cls) {
+    return el('h2', { className: cls || 'chapter-title', 'data-focus': true, tabindex: '-1' }, [
+      richEl('span', null, ch.title || '', book)
+    ]);
+  }
+
+  /* ---------- flow blocks ---------- */
+  var BLOCKS = {
+    p: function (b, book) { return richEl('p', null, b.text, book); },
+
+    chat: function (b, book) {
+      return el('div', { className: 'chat' }, [richEl('p', { className: 'chat-bubble' }, b.text, book)]);
+    },
+
+    notif: function (b, book) {
+      return el('div', { className: 'notif' }, [
+        el('span', { className: 'notif-icon', 'aria-hidden': 'true' }, svg(ICONS.followUser)),
+        richEl('p', { className: 'notif-text' }, b.text, book)
+      ]);
+    },
+
+    pull: function (b, book) {
+      return el('figure', { className: 'pull' }, [
+        svg(ICONS.flourish),
+        richEl('blockquote', null, b.text, book)
+      ]);
+    },
+
+    list: function (b, book) {
+      var ul = el('ul', { className: 'facts' });
+      (b.items || []).map(trimText).filter(Boolean).forEach(function (t) {
+        var li = el('li', null, [svg(ICONS.sparkBullet)]);
+        li.appendChild(richEl('span', null, t, book));
+        ul.appendChild(li);
+      });
+      return el('div', { className: 'facts-card' }, ul);
+    },
+
+    fold: function (b, book) {
+      return el('div', { className: 'discovery fold-zone' }, [
+        el('div', { className: 'fold-card' }, [
+          el('button', {
+            className: 'fold-toggle', type: 'button', 'aria-expanded': 'false',
+            'aria-controls': 'fold-body', 'data-discovery': 'lipatan'
+          }, [
+            el('span', { className: 't-main', text: trimText(b.title || 'Yang ini aku lipat dulu.') }),
+            el('span', { className: 't-sub' }, [
+              el('span', { className: 'when-closed', text: trimText(b.openPrompt || 'Buka lipatannya') }),
+              el('span', { className: 'when-open', text: trimText(b.closePrompt || 'Lipat lagi') })
+            ])
+          ]),
+          el('div', { className: 'fold-body', id: 'fold-body' }, [
+            el('div', null, richEl('p', null, b.body, book))
+          ])
+        ])
+      ]);
+    },
+
+    photo: function (photo, book) {
+      var hasBackNote = hasText(photo.backNote);
+      var hasCaption = hasText(photo.caption);
+      var conceptTagEl = null;
+
+      var frontFace = el('span', {
+        className: (hasBackNote ? 'flip-face flip-front snap' : 'snap static-photo') + (hasCaption ? '' : ' no-caption'),
+        'data-show-when': hasBackNote ? 'closed' : null
+      }, [el('span', { className: 'tape', 'aria-hidden': 'true' })]);
+
+      var snapBuilt = buildSnapMedia(photo, { onFallback: function () { if (conceptTagEl) conceptTagEl.hidden = false; } });
+      frontFace.appendChild(snapBuilt.node);
+      if (hasCaption) frontFace.appendChild(richEl('span', { className: 'snap-cap' }, photo.caption, book));
+
+      if (snapBuilt.isPlaceholder && hasText(photo.placeholderTag)) {
+        conceptTagEl = el('p', { className: 'concept-tag', text: trimText(photo.placeholderTag) });
+      }
+
+      var row = el('div', { className: 'photo-row' });
+      if (hasBackNote) {
+        var backFace = el('span', { className: 'flip-face flip-back', 'data-show-when': 'open' }, [
+          el('span', { className: 'hand-sm', text: trimText(photo.backLabel || 'di balik foto:') }),
+          richEl('span', { className: 'back-text' }, photo.backNote, book)
+        ]);
+        var flipBtn = el('button', {
+          className: 'flip', type: 'button', 'aria-pressed': 'false',
+          'data-discovery': 'foto', 'data-state-attr': 'aria-pressed'
+        }, [
+          el('span', { className: 'sr-only' }, [
+            el('span', { className: 'when-closed', text: 'Balik foto untuk membaca tulisan di belakangnya' }),
+            el('span', { className: 'when-open', text: 'Balik foto ke depan' })
+          ]),
+          el('span', { className: 'flip-inner' }, [frontFace, backFace])
+        ]);
+        row.appendChild(el('div', { className: 'discovery' }, flipBtn));
+      } else {
+        row.appendChild(frontFace);
+      }
+
+      var aside = [];
+      if (hasBackNote) {
+        aside.push(svg(ICONS.asideArrow));
+        if (hasText(photo.flipHint)) aside.push(el('p', { className: 'hint', text: trimText(photo.flipHint) }));
+      }
+      if (conceptTagEl) aside.push(conceptTagEl);
+      if (aside.length) row.appendChild(el('div', { className: 'photo-aside' }, aside));
+      else row.classList.add('no-aside');
+      return row;
+    },
+
+    envelope: function (letter, book) {
+      if (!hasText(letter.body)) return null;
+      var region = el('div', {
+        className: 'letter', id: 'letter-1', tabindex: '-1', role: 'region', 'aria-label': 'Surat dari amplop'
+      });
+      if (hasText(letter.greeting)) region.appendChild(richEl('p', { className: 'greet' }, letter.greeting, book));
+      normalizeParagraphs(letter.body).forEach(function (t) { region.appendChild(richEl('p', null, t, book)); });
+      if (hasText(letter.signature)) region.appendChild(richEl('p', { className: 'sign' }, letter.signature, book));
+      region.appendChild(el('button', {
+        className: 'btn-plain', type: 'button', 'data-action': 'close-letter',
+        text: trimText(letter.closeButtonLabel || 'Masukkan lagi ke amplop')
+      }));
+
+      var envBtn = el('button', {
+        className: 'envelope', type: 'button', 'aria-expanded': 'false',
+        'aria-controls': 'letter-1', 'data-discovery': 'amplop'
+      }, [
+        el('span', { className: 'env-back', 'aria-hidden': 'true' }),
+        el('span', { className: 'env-letter', 'aria-hidden': 'true' }),
+        el('span', { className: 'env-flap', 'aria-hidden': 'true' }, el('span', { className: 'env-seal' })),
+        el('span', { className: 'env-front', 'aria-hidden': 'true' }),
+        el('span', { className: 'env-label' }, [
+          el('span', { className: 'to', text: trimText(letter.envelopeTo || 'untuk kamu') }),
+          el('span', { className: 'act' }, [
+            el('span', { className: 'when-closed', text: trimText(letter.openPrompt || 'Buka amplopnya') }),
+            el('span', { className: 'when-open', text: trimText(letter.openedPrompt || 'Surat sedang dibuka') })
+          ])
+        ])
+      ]);
+      return el('div', { className: 'discovery envelope-zone' }, [envBtn, region]);
+    },
+
+    quote: function (q, book) {
+      var fig = el('figure', { className: 'quote-card' }, [el('span', { className: 'tape tape-mint', 'aria-hidden': 'true' })]);
+      fig.appendChild(richEl('blockquote', null, q.text, book));
+      if (hasText(q.date)) {
+        var cap = el('figcaption');
+        if (hasText(q.datePrefix)) cap.appendChild(document.createTextNode(trimText(q.datePrefix) + ' '));
+        cap.appendChild(rich(q.date, book));
+        fig.appendChild(cap);
+      }
+      return fig;
+    },
+
+    herbarium: function (herb, book) {
+      if (herb.enabled === false || !(hasText(herb.from) || hasText(herb.date) || hasText(herb.note))) return null;
+      var labels = herb.labels || {};
+      var dl = el('dl');
+      [[labels.from || 'Dari', herb.from], [labels.date || 'Tanggal', herb.date], [labels.note || 'Catatan', herb.note]].forEach(function (row) {
+        if (!hasText(row[1])) return;
+        dl.appendChild(el('dt', { text: row[0] }));
+        dl.appendChild(richEl('dd', null, row[1], book));
+      });
+      var flowerBtn = el('button', {
+        className: 'herb-flower', type: 'button', 'aria-pressed': 'false',
+        'data-discovery': 'bunga', 'data-state-attr': 'aria-pressed'
+      }, [
+        el('span', { className: 'sr-only' }, [
+          el('span', { className: 'when-closed', text: 'Tempelkan bunga kering ke kertas' }),
+          el('span', { className: 'when-open', text: 'Lepas bunganya dari kertas' })
+        ]),
+        el('span', { className: 'tape', 'aria-hidden': 'true' }),
+        svg(ICONS.herbFlower)
+      ]);
+      return el('div', { className: 'herbarium-zone discovery' }, [
+        el('div', { className: 'herbarium' }, [
+          el('div', { className: 'herb-slot' }, [
+            el('span', { className: 'herb-slot-label', 'aria-hidden': 'true', text: trimText(herb.slotLabel || 'tempel di sini') }),
+            flowerBtn
+          ]),
+          el('div', { className: 'herb-label' }, dl)
+        ]),
+        hasText(herb.hint) ? el('p', { className: 'hint herb-hint', text: trimText(herb.hint) }) : null
+      ]);
+    }
+  };
+
+  function renderBlock(b, book) {
+    var fn = BLOCKS[b && b.type];
+    var node = fn ? fn(b, book) : null;
+    if (node) node.classList.add('blk', 'blk-' + b.type);
+    return node;
+  }
+
+  /* ---------- chapter openings ---------- */
+  function openingLetter(ch, book) {
+    var shell = createPage({ className: 'page page-letter', chapterName: chapterLabel(ch), dotColor: ch.color, tab: ch, anchor: ch.id + ':open' });
+    shell.inner.appendChild(el('div', { className: 'letter-head' }, [
+      headingTitle(ch, book, 'letter-title'),
+      svg(ICONS.endpaperWave)
+    ]));
+    return { shell: shell, allowsFlow: true };
+  }
+
+  function openingMap(ch, book) {
+    var shell = createPage({ className: 'page field-butter tex page-map', chapterName: chapterLabel(ch), dotColor: ch.color, tab: ch, anchor: ch.id + ':open' });
+    var inner = shell.inner;
+    inner.appendChild(headingKicker(ch));
+    inner.appendChild(headingTitle(ch, book, 'chapter-title is-long'));
+    if (hasText(ch.dateNote)) inner.appendChild(richEl('p', { className: 'annot' }, ch.dateNote, book));
+
+    var m = ch.map || {};
+    var mapDiv = el('div', { className: 'map', role: 'img', 'aria-label': trimText(m.ariaLabel || 'Peta coretan') });
+    mapDiv.appendChild(svg(ICONS.mapSvg));
+    [['l1', m.originAuthor], ['l2', m.originRecipient], ['l3', m.meetingPlace]].forEach(function (pair) {
+      if (hasText(pair[1])) mapDiv.appendChild(richEl('span', { className: 'map-label ' + pair[0] }, pair[1], book));
     });
+    inner.appendChild(mapDiv);
+    return { shell: shell, allowsFlow: false };
   }
 
+  function openingBand(ch, book) {
+    var shell = createPage({ className: 'page page-band', chapterName: chapterLabel(ch), dotColor: ch.color, tab: ch, anchor: ch.id + ':open' });
+    shell.inner.appendChild(el('div', { className: 'band-head band-' + (ch.band || 'mint') }, [
+      headingKicker(ch),
+      headingTitle(ch, book)
+    ]));
+    return { shell: shell, allowsFlow: true };
+  }
+
+  function openingCollage(ch, book) {
+    var shell = createPage({ className: 'page field-sky tex page-collage', chapterName: chapterLabel(ch), dotColor: ch.color, tab: ch, anchor: ch.id + ':open' });
+    var inner = shell.inner;
+    inner.appendChild(headingKicker(ch, 'kicker-cobalt'));
+    var h2 = headingTitle(ch, book);
+    h2.style.marginBottom = '0';
+    inner.appendChild(h2);
+
+    var c = ch.collage || {};
+    var hero = c.heroPhoto;
+    var sec = c.secondaryPhoto && c.secondaryPhoto.enabled !== false ? c.secondaryPhoto : null;
+    var hasHero = hero && hero.enabled !== false;
+    var collage = el('div', { className: 'collage' + (hasHero && !sec ? ' is-single-photo' : '') });
+    var placeholders = 0, tagEl = null;
+    var sync = function () { if (tagEl) tagEl.hidden = placeholders <= 0; };
+
+    function addFig(photo, cls, tapeCls) {
+      var fig = el('figure', { className: 'snap ' + cls }, [el('span', { className: 'tape' + (tapeCls ? ' ' + tapeCls : ''), 'aria-hidden': 'true' })]);
+      var media = buildSnapMedia(photo, { develop: true, onFallback: function () { placeholders += 1; sync(); } });
+      if (media.isPlaceholder) placeholders += 1;
+      fig.appendChild(media.node);
+      if (hasText(photo.caption)) fig.appendChild(richEl('figcaption', { className: 'snap-cap' }, photo.caption, book));
+      collage.appendChild(fig);
+    }
+    if (hasHero) addFig(hero, 'col-hero');
+    if (sec) addFig(sec, 'col-small', 'tape-lilac');
+
+    if (hasText(c.ticketLabel) || hasText(c.placeholderTag)) {
+      var ticket = el('div', { className: 'ticket' });
+      if (hasText(c.ticketLabel)) ticket.appendChild(richEl('span', { className: 'snap-cap', style: { margin: '0' } }, c.ticketLabel, book));
+      if (hasText(c.placeholderTag)) {
+        tagEl = el('span', { className: 'concept-tag', text: trimText(c.placeholderTag), hidden: placeholders <= 0 });
+        ticket.appendChild(tagEl);
+      }
+      collage.appendChild(el('div', { className: 'col-ticket' }, ticket));
+    }
+    inner.appendChild(collage);
+    return { shell: shell, allowsFlow: false };
+  }
+
+  function continuationPage(ch) {
+    var shell = createPage({ className: 'page page-cont', chapterName: chapterLabel(ch), dotColor: ch.color });
+    shell.inner.appendChild(el('p', { className: 'running-head', 'aria-hidden': 'true', text: trimText(ch.runningHead || ch.title) }));
+    return shell;
+  }
+
+  var MIN_HEAD_WORDS = 5;  // never leave fewer words than this at the bottom of a page
+  var MIN_TAIL_WORDS = 5;  // never carry fewer words than this to the next page
+
+  /** Largest k such that the first k words fit, given a setter that renders k words. */
+  function fitWords(count, render, fits) {
+    var lo = 0, hi = count;
+    while (lo < hi) {
+      var mid = Math.ceil((lo + hi) / 2);
+      render(mid);
+      if (fits()) lo = mid; else hi = mid - 1;
+    }
+    return lo;
+  }
+
+  /**
+   * Lays out a chapter's blocks after its opening page, measuring every page at its
+   * real size. Paragraphs and list items that don't fit are split between words and
+   * continue on the next page, so no text is ever cut off or changed.
+   */
+  function layoutFlowChapter(ch, book, opening, measure) {
+    var pages = [opening.shell];
+    var specs = ch.blocks || [];
+    if (!specs.length) return pages;
+
+    var shell = null, box = null, fresh = false;
+    function startPage(useOpening) {
+      shell = useOpening ? opening.shell : continuationPage(ch);
+      if (!useOpening) pages.push(shell);
+      box = el('div', { className: 'flow copy' });
+      shell.inner.appendChild(box);
+      fresh = !useOpening;
+      measure.mount(shell.page);
+    }
+    function anchor(bi, w) {
+      if (!shell.page.hasAttribute('data-anchor')) shell.page.setAttribute('data-anchor', ch.id + ':' + bi + ':' + w);
+      fresh = false;
+    }
+    var fits = measure.fits;
+    startPage(opening.allowsFlow);
+
+    function placeWhole(node, bi) {
+      box.appendChild(node);
+      if (fits() || fresh) { anchor(bi, 0); return; }
+      box.removeChild(node);
+      startPage(false);
+      box.appendChild(node);
+      anchor(bi, 0);
+    }
+
+    /**
+     * Flows one run of words. `make(words, isCont)` builds and attaches the element and
+     * returns { node, target, detach } where `target` receives the text.
+     */
+    function flowWords(text, bi, offsetBase, make) {
+      var words = text.split(' ');
+      var splittable = text.indexOf('[') < 0;
+      var start = 0;
+      while (start < words.length) {
+        var rest = words.slice(start);
+        var part = make(start > 0);
+        if (splittable) part.target.textContent = rest.join(' ');
+        else part.target.appendChild(rich(text, book));
+        if (fits()) { anchor(bi, offsetBase + start); return; }
+        if (!splittable) {
+          if (fresh) { anchor(bi, offsetBase); return; }
+          part.detach();
+          startPage(false);
+          continue;
+        }
+        var k = fitWords(rest.length, function (n) { part.target.textContent = rest.slice(0, n).join(' '); }, fits);
+        if (rest.length - k < MIN_TAIL_WORDS) k = Math.max(0, rest.length - MIN_TAIL_WORDS);
+        if (k < MIN_HEAD_WORDS && !fresh) {
+          part.detach();
+          startPage(false);
+          continue;
+        }
+        k = Math.max(k, 1);
+        part.target.textContent = rest.slice(0, k).join(' ');
+        anchor(bi, offsetBase + start);
+        start += k;
+        startPage(false);
+      }
+    }
+
+    specs.forEach(function (spec, bi) {
+      if (!spec) return;
+      if (spec.type === 'p') {
+        flowWords(trimText(spec.text), bi, 0, function (isCont) {
+          var p = el('p', { className: 'blk blk-p' + (isCont ? ' cont' : '') });
+          box.appendChild(p);
+          return { node: p, target: p, detach: function () { box.removeChild(p); } };
+        });
+        return;
+      }
+      if (spec.type === 'list') {
+        (spec.items || []).map(trimText).filter(Boolean).forEach(function (itemText, ii) {
+          flowWords(itemText, bi, ii * 10000, function (isCont) {
+            var card = box.lastElementChild;
+            var ownCard = card && card.getAttribute('data-list') === String(bi);
+            if (!ownCard) {
+              card = el('div', { className: 'facts-card blk blk-list', 'data-list': String(bi) }, el('ul', { className: 'facts' }));
+              box.appendChild(card);
+            }
+            var span = el('span');
+            var li = el('li', isCont ? { className: 'cont' } : null, [svg(ICONS.sparkBullet), span]);
+            card.firstChild.appendChild(li);
+            return {
+              node: li, target: span,
+              detach: function () {
+                card.firstChild.removeChild(li);
+                if (!card.firstChild.children.length) box.removeChild(card);
+              }
+            };
+          });
+        });
+        return;
+      }
+      var node = renderBlock(spec, book);
+      if (node) placeWhole(node, bi);
+    });
+
+    // Drop a trailing empty page (can happen if the last split left nothing behind).
+    var last = pages[pages.length - 1];
+    if (last !== opening.shell && !last.page.querySelector('.flow > *')) pages.pop();
+    measure.release();
+    return pages;
+  }
+
+  function fillerPage(prevCh) {
+    var shell = createPage({ className: 'page page-filler', chapterName: prevCh ? chapterLabel(prevCh) : '', dotColor: prevCh ? prevCh.color : '#FFFDF7', anchor: 'filler' });
+    shell.inner.appendChild(el('div', { className: 'filler-mark', 'aria-hidden': 'true' }, svg(ICONS.flourish)));
+    return shell;
+  }
+
+  function pauseAndQuestion(ch, book) {
+    var pause = createPage({ className: 'page page-pause', chapterName: chapterLabel(ch), dotColor: ch.color, tab: ch, anchor: ch.id + ':open' });
+    var pauseChildren = [headingKicker(ch, 'kicker-tomato'), headingTitle(ch, book)];
+    if (hasText(ch.pauseLine)) pauseChildren.push(el('p', { className: 'pause-line', text: trimText(ch.pauseLine) }));
+    pauseChildren.push(svg(ICONS.pauseWave));
+    pause.inner.appendChild(el('div', { className: 'pause' }, pauseChildren));
+
+    var q = ch.question || {};
+    var qp = createPage({ className: 'page field-dark tex framed page-question', chapterName: chapterLabel(ch), dotColor: ch.color, ariaSuffix: 'pertanyaan', anchor: ch.id + ':question' });
+    var wrap = el('div', { className: 'question' });
+    if (hasText(q.kicker)) wrap.appendChild(richEl('p', { className: 'kicker' }, q.kicker, book));
+    wrap.appendChild(richEl('h3', { className: 'question-title', id: 'the-question' }, q.title || '[NAMA DIA], mau jadi pacarku?', book));
+    if (hasText(q.body)) {
+      var copy = el('div', { className: 'copy' });
+      normalizeParagraphs(q.body).forEach(function (t) { copy.appendChild(richEl('p', null, t, book)); });
+      wrap.appendChild(copy);
+    }
+    wrap.appendChild(el('div', { className: 'answers', role: 'group', 'aria-labelledby': 'the-question' }, [
+      el('button', { className: 'answer-btn answer-yes', type: 'button', id: 'answer-yes', text: trimText(q.yesButtonLabel || 'Iya, mau') }),
+      el('button', { className: 'answer-btn answer-talk', type: 'button', id: 'answer-talk', text: trimText(q.talkButtonLabel || 'Aku mau ngobrol dulu') })
+    ]));
+    if (hasText(q.answerNote)) wrap.appendChild(el('p', { className: 'answer-note', text: trimText(q.answerNote) }));
+    qp.inner.appendChild(wrap);
+    return [pause, qp];
+  }
+
+  function renderChapter(ch, book, measure) {
+    switch (ch.layout) {
+      case 'letter': return layoutFlowChapter(ch, book, openingLetter(ch, book), measure);
+      case 'map': return layoutFlowChapter(ch, book, openingMap(ch, book), measure);
+      case 'collage': return layoutFlowChapter(ch, book, openingCollage(ch, book), measure);
+      case 'pause': return pauseAndQuestion(ch, book);
+      default: return layoutFlowChapter(ch, book, openingBand(ch, book), measure);
+    }
+  }
+
+  /* ---------- fixed pages ---------- */
   function renderCoverAndChrome(data) {
     var book = data.book || {};
     var nav = data.navigation || {};
@@ -259,18 +708,14 @@
 
     var coverKicker = document.getElementById('cover-kicker');
     if (coverKicker) {
-      if (hasText(book.kicker)) {
-        coverKicker.textContent = trimText(book.kicker);
-        coverKicker.hidden = false;
-      } else {
-        coverKicker.hidden = true;
-      }
+      coverKicker.hidden = !hasText(book.kicker);
+      if (hasText(book.kicker)) coverKicker.textContent = trimText(book.kicker);
     }
 
     var coverTitle = document.getElementById('cover-title');
     if (coverTitle && hasText(book.title)) {
       coverTitle.innerHTML = '';
-      coverTitle.appendChild(createRichContent(book.title, book));
+      coverTitle.appendChild(rich(book.title, book));
     }
 
     var labelInner = document.getElementById('cover-label-inner');
@@ -278,26 +723,15 @@
     if (labelInner && labelCard) {
       labelInner.innerHTML = '';
       var keys = book.coverLabelKeys || { to: 'Untuk', from: 'Dari' };
-      var hasRows = false;
-      if (hasText(book.recipientName)) {
-        var r1 = el('p', { className: 'label-row' }, [
-          el('span', { className: 'label-key', text: keys.to || 'Untuk' }),
-          el('span', { className: 'label-val' })
-        ]);
-        r1.lastChild.appendChild(createRichContent(book.recipientName, book));
-        labelInner.appendChild(r1);
-        hasRows = true;
-      }
-      if (hasText(book.authorName)) {
-        var r2 = el('p', { className: 'label-row' }, [
-          el('span', { className: 'label-key', text: keys.from || 'Dari' }),
-          el('span', { className: 'label-val' })
-        ]);
-        r2.lastChild.appendChild(createRichContent(book.authorName, book));
-        labelInner.appendChild(r2);
-        hasRows = true;
-      }
-      labelCard.hidden = !hasRows;
+      var rows = 0;
+      [[keys.to || 'Untuk', book.recipientName], [keys.from || 'Dari', book.authorName]].forEach(function (r) {
+        if (!hasText(r[1])) return;
+        var row = el('p', { className: 'label-row' }, [el('span', { className: 'label-key', text: r[0] })]);
+        row.appendChild(richEl('span', { className: 'label-val' }, r[1], book));
+        labelInner.appendChild(row);
+        rows += 1;
+      });
+      labelCard.hidden = rows === 0;
     }
 
     var openBtn = document.getElementById('btn-open');
@@ -305,15 +739,10 @@
 
     var coverHelp = document.getElementById('cover-help');
     if (coverHelp) {
-      if (hasText(book.coverHelpText)) {
-        coverHelp.textContent = trimText(book.coverHelpText);
-        coverHelp.hidden = false;
-      } else {
-        coverHelp.hidden = true;
-      }
+      coverHelp.hidden = !hasText(book.coverHelpText);
+      if (hasText(book.coverHelpText)) coverHelp.textContent = trimText(book.coverHelpText);
     }
 
-    // Navigation band text labels
     var setNavText = function (id, txt, aria) {
       var btn = document.getElementById(id);
       if (!btn) return;
@@ -330,17 +759,15 @@
 
     var markBtn = document.getElementById('btn-mark');
     if (markBtn) {
-      var closedSpan = markBtn.querySelector('.when-closed');
-      var openSpan = markBtn.querySelector('.when-open');
-      if (closedSpan && hasText(nav.markLabel)) closedSpan.textContent = trimText(nav.markLabel);
-      if (openSpan && hasText(nav.unmarkLabel)) openSpan.textContent = trimText(nav.unmarkLabel);
+      var c = markBtn.querySelector('.when-closed'), o = markBtn.querySelector('.when-open');
+      if (c && hasText(nav.markLabel)) c.textContent = trimText(nav.markLabel);
+      if (o && hasText(nav.unmarkLabel)) o.textContent = trimText(nav.unmarkLabel);
     }
 
-    // Optional background audio control (only mounted when enabled and src is non-empty)
     var audioCfg = data.audio;
     var bookband = document.querySelector('.bookband');
-    var existingAudioBtn = document.getElementById('btn-audio');
-    if (existingAudioBtn) existingAudioBtn.remove();
+    var existing = document.getElementById('btn-audio');
+    if (existing) existing.remove();
     if (bookband && audioCfg && audioCfg.enabled && hasText(audioCfg.src)) {
       bookband.classList.add('has-audio');
       var audioEl = document.getElementById('story-audio');
@@ -349,24 +776,15 @@
         document.body.appendChild(audioEl);
       }
       audioEl.src = trimText(audioCfg.src);
-      var audioLabel = hasText(audioCfg.title)
-        ? (audioCfg.playLabel || 'Putar lagu') + ': ' + trimText(audioCfg.title)
-        : (audioCfg.playLabel || 'Putar lagu');
-      var audioBtn = el('button', {
-        className: 'band-btn',
-        type: 'button',
-        id: 'btn-audio',
-        'aria-pressed': 'false',
-        'aria-label': audioLabel
-      }, [
-        createSvgFromMarkup(ICONS.audioNote),
+      var audioLabel = (audioCfg.playLabel || 'Putar lagu') + (hasText(audioCfg.title) ? ': ' + trimText(audioCfg.title) : '');
+      var audioBtn = el('button', { className: 'band-btn', type: 'button', id: 'btn-audio', 'aria-pressed': 'false', 'aria-label': audioLabel }, [
+        svg(ICONS.audioNote),
         el('span', { className: 'band-txt', 'aria-hidden': 'true' }, [
           el('span', { className: 'when-closed', text: trimText(audioCfg.playLabel || 'Musik') }),
           el('span', { className: 'when-open', text: trimText(audioCfg.pauseLabel || 'Jeda') })
         ])
       ]);
-      var nextBtn = document.getElementById('btn-next');
-      bookband.insertBefore(audioBtn, nextBtn);
+      bookband.insertBefore(audioBtn, document.getElementById('btn-next'));
     } else if (bookband) {
       bookband.classList.remove('has-audio');
     }
@@ -375,797 +793,103 @@
   function renderEndpaper(data) {
     var book = data.book || {};
     var ep = data.endpaper || {};
-    var page = createPage({
+    var article = el('article', {
       className: 'page page-endpaper',
-      chapterName: ep.chapterName || 'Sampul dalam',
-      dotColor: ep.dotColor || '#2B4AA8',
-      ariaLabel: ep.chapterName || 'Sampul dalam'
+      'data-chapter': ep.chapterName || 'Sampul dalam',
+      'data-dot': ep.dotColor || '#2B4AA8',
+      'data-anchor': 'endpaper',
+      'aria-label': ep.chapterName || 'Sampul dalam'
     });
-
     var inner = el('div', { className: 'bookplate-inner' });
     if (hasText(ep.ownerPrefix)) inner.appendChild(el('p', { className: 'bp-small', text: trimText(ep.ownerPrefix) }));
-
-    if (hasText(book.recipientName)) {
-      var nameP = el('p', { className: 'bp-name' });
-      nameP.appendChild(createRichContent(book.recipientName, book));
-      inner.appendChild(nameP);
-    }
-
-    inner.appendChild(createSvgFromMarkup(ICONS.endpaperWave));
-
+    if (hasText(book.recipientName)) inner.appendChild(richEl('p', { className: 'bp-name' }, book.recipientName, book));
+    inner.appendChild(svg(ICONS.endpaperWave));
     if (hasText(book.authorName)) {
       var byP = el('p', { className: 'bp-by' });
       if (hasText(ep.authorPrefix)) byP.appendChild(document.createTextNode(trimText(ep.authorPrefix) + ' '));
-      byP.appendChild(createRichContent(book.authorName, book));
+      byP.appendChild(rich(book.authorName, book));
       inner.appendChild(byP);
     }
-
-    if (hasText(ep.date)) {
-      var dateP = el('p', { className: 'bp-small', style: { 'margin-top': '6px' } });
-      dateP.appendChild(createRichContent(ep.date, book));
-      inner.appendChild(dateP);
-    }
-
-    page.appendChild(el('div', { className: 'bookplate' }, inner));
-    return page;
+    if (hasText(ep.date)) inner.appendChild(richEl('p', { className: 'bp-small', style: { 'margin-top': '6px' } }, ep.date, book));
+    article.appendChild(el('div', { className: 'bookplate' }, inner));
+    return article;
   }
 
   function renderTocShell(data) {
     var toc = data.toc || {};
-    var page = createPage({
-      className: 'page',
+    var shell = createPage({
+      className: 'page page-toc',
       chapterName: toc.chapterName || 'Daftar isi',
       dotColor: toc.dotColor || '#FFFDF7',
-      ariaLabel: 'Halaman 1, daftar isi',
-      tab: {
-        tabLabel: toc.tabLabel || 'Daftar isi',
-        tabShort: toc.tabShort || 'Isi',
-        tabMini: toc.tabMini || 'Isi',
-        color: toc.tabColor || '#FFFDF7'
-      }
+      anchor: 'toc',
+      tab: { tabLabel: toc.tabLabel || 'Daftar isi', tabShort: toc.tabShort || 'Isi', tabMini: toc.tabMini || 'Isi', color: toc.tabColor || '#FFFDF7' }
     });
-
-    var inner = el('div', { className: 'page-inner' });
+    var inner = shell.inner;
     if (hasText(toc.note)) inner.appendChild(el('p', { className: 'annot', text: trimText(toc.note) }));
     inner.appendChild(el('h2', { className: 'toc-title', 'data-focus': true, tabindex: '-1', text: trimText(toc.title || 'Daftar isi') }));
     inner.appendChild(el('ol', { className: 'toc', id: 'toc-list' }));
-
-    var markP = el('p', { className: 'toc-mark', id: 'toc-mark', hidden: true }, [
-      document.createTextNode(trimText(toc.markNoticePrefix || 'Pita pembatas ada di') + ' '),
-      el('span', { className: 'js-mark-page', text: 'hal. 1' }),
-      document.createTextNode('. '),
-      el('button', { className: 'link-btn', type: 'button', 'data-action': 'goto-mark', text: trimText(toc.markGotoLabel || 'Buka halamannya') })
-    ]);
-
-    var extra = el('div', { className: 'toc-extra' }, [
-      markP,
-      el('button', { className: 'link-btn', type: 'button', 'data-action': 'close', text: trimText(toc.closeBookLabel || 'Tutup buku') })
-    ]);
-    inner.appendChild(extra);
-    inner.appendChild(createFolio(1));
-    page.appendChild(inner);
-    return page;
-  }
-
-  function renderChapter01(data, folioNum) {
-    var book = data.book || {};
-    var ch = data.chapter01;
-    if (!ch) return [];
-
-    // Page 2: Opening + Map
-    var pOpen = createPage({
-      className: 'page field-butter tex',
-      chapterName: ch.chapterName,
-      dotColor: ch.color,
-      ariaLabel: 'Halaman ' + folioNum + ', pembuka bab 1',
-      tab: ch
-    });
-    var innerOpen = el('div', { className: 'page-inner' });
-    if (hasText(ch.numberLabel)) innerOpen.appendChild(el('p', { className: 'kicker', text: trimText(ch.numberLabel) }));
-
-    var h2 = el('h2', { className: 'chapter-title', 'data-focus': true, tabindex: '-1' }, [
-      el('span', { className: 'sr-only', text: 'Bab 1: ' }),
-      createRichContent(ch.title || 'Awal mulanya sederhana.', book)
-    ]);
-    innerOpen.appendChild(h2);
-
-    if (hasText(ch.dateNote)) {
-      var dateEl = el('p', { className: 'annot' });
-      dateEl.appendChild(createRichContent(ch.dateNote, book));
-      innerOpen.appendChild(dateEl);
-    }
-
-    var mapData = ch.map || {};
-    var mapDiv = el('div', {
-      className: 'map',
-      role: 'img',
-      'aria-label': trimText(mapData.ariaLabel || 'Peta coretan: dua jalur bertemu di satu titik')
-    });
-    mapDiv.appendChild(createSvgFromMarkup(ICONS.mapSvg));
-    if (hasText(mapData.originAuthor)) {
-      var l1 = el('span', { className: 'map-label l1' });
-      l1.appendChild(createRichContent(mapData.originAuthor, book));
-      mapDiv.appendChild(l1);
-    }
-    if (hasText(mapData.originRecipient)) {
-      var l2 = el('span', { className: 'map-label l2' });
-      l2.appendChild(createRichContent(mapData.originRecipient, book));
-      mapDiv.appendChild(l2);
-    }
-    if (hasText(mapData.meetingPlace)) {
-      var l3 = el('span', { className: 'map-label l3' });
-      l3.appendChild(createRichContent(mapData.meetingPlace, book));
-      mapDiv.appendChild(l3);
-    }
-    innerOpen.appendChild(mapDiv);
-    innerOpen.appendChild(createFolio(folioNum));
-    pOpen.appendChild(innerOpen);
-
-    // Page 3: Photo + Story
-    var pStory = createPage({
-      className: 'page',
-      chapterName: ch.chapterName,
-      dotColor: ch.color,
-      ariaLabel: 'Halaman ' + (folioNum + 1)
-    });
-    var innerStory = el('div', { className: 'page-inner' });
-    if (hasText(ch.runningHead)) innerStory.appendChild(el('p', { className: 'running-head', 'aria-hidden': 'true', text: trimText(ch.runningHead) }));
-
-    var photo = ch.photo;
-    if (photo && photo.enabled !== false) {
-      var hasBackNote = hasText(photo.backNote);
-      var hasCaption = hasText(photo.caption);
-      var conceptTagEl = null;
-
-      var frontFace = el('span', {
-        className: (hasBackNote ? 'flip-face flip-front snap' : 'snap static-photo') + (hasCaption ? '' : ' no-caption'),
-        'data-show-when': hasBackNote ? 'closed' : null
-      }, [
-        el('span', { className: 'tape', 'aria-hidden': 'true' })
-      ]);
-
-      var snapBuilt = buildSnapMedia(photo, {
-        onFallback: function () {
-          if (conceptTagEl) conceptTagEl.hidden = false;
-        }
-      });
-      frontFace.appendChild(snapBuilt.node);
-
-      if (hasCaption) {
-        var capSpan = el('span', { className: 'snap-cap' });
-        capSpan.appendChild(createRichContent(photo.caption, book));
-        frontFace.appendChild(capSpan);
-      }
-
-      var showConceptTag = snapBuilt.isPlaceholder && hasText(photo.placeholderTag);
-      if (showConceptTag) {
-        conceptTagEl = el('p', { className: 'concept-tag', text: trimText(photo.placeholderTag) });
-      }
-
-      var photoRow = el('div', { className: 'photo-row' });
-      if (hasBackNote) {
-        var backFace = el('span', { className: 'flip-face flip-back', 'data-show-when': 'open' }, [
-          el('span', { className: 'hand-sm', text: trimText(photo.backLabel || 'di balik foto:') }),
-          el('span', { className: 'back-text' })
-        ]);
-        backFace.lastChild.appendChild(createRichContent(photo.backNote, book));
-
-        var flipBtn = el('button', {
-          className: 'flip',
-          type: 'button',
-          'aria-pressed': 'false',
-          'data-discovery': 'foto',
-          'data-state-attr': 'aria-pressed'
-        }, [
-          el('span', { className: 'sr-only' }, [
-            el('span', { className: 'when-closed', text: 'Balik foto untuk membaca tulisan di belakangnya' }),
-            el('span', { className: 'when-open', text: 'Balik foto ke depan' })
-          ]),
-          el('span', { className: 'flip-inner' }, [frontFace, backFace])
-        ]);
-        photoRow.appendChild(el('div', { className: 'discovery' }, flipBtn));
-      } else {
-        photoRow.appendChild(frontFace);
-      }
-
-      var asideChildren = [];
-      if (hasBackNote) {
-        asideChildren.push(createSvgFromMarkup(ICONS.asideArrow));
-        if (hasText(photo.flipHint)) asideChildren.push(el('p', { className: 'hint', text: trimText(photo.flipHint) }));
-      }
-      if (conceptTagEl) asideChildren.push(conceptTagEl);
-
-      if (asideChildren.length > 0) {
-        photoRow.appendChild(el('div', { className: 'photo-aside' }, asideChildren));
-      } else {
-        photoRow.classList.add('no-aside');
-      }
-      innerStory.appendChild(photoRow);
-    }
-
-    var paras = normalizeParagraphs(ch.paragraphs);
-    if (paras.length > 0) {
-      var copyDiv = el('div', { className: 'copy' });
-      appendRichParagraphs(copyDiv, paras, book);
-      innerStory.appendChild(copyDiv);
-    }
-
-    innerStory.appendChild(createFolio(folioNum + 1));
-    pStory.appendChild(innerStory);
-    return [pOpen, pStory];
-  }
-
-  function renderTimelineItem(item, book) {
-    var li = el('li');
-    if (hasText(item.when)) {
-      var w = el('span', { className: 'tl-when' });
-      w.appendChild(createRichContent(item.when, book));
-      li.appendChild(w);
-    }
-    if (hasText(item.what)) {
-      var what = el('span', { className: 'tl-what' });
-      what.appendChild(createRichContent(item.what, book));
-      li.appendChild(what);
-    }
-    return li;
-  }
-
-  function renderChapter02(data, folioNum) {
-    var book = data.book || {};
-    var ch = data.chapter02;
-    if (!ch) return [];
-
-    // Page 4: Mint header + Intro + Timeline start
-    var pOpen = createPage({
-      className: 'page',
-      chapterName: ch.chapterName,
-      dotColor: ch.color,
-      ariaLabel: 'Halaman ' + folioNum + ', pembuka bab 2',
-      tab: ch
-    });
-    var innerOpen = el('div', { className: 'page-inner' });
-
-    var band = el('div', { className: 'band-mint' }, [
-      hasText(ch.numberLabel) ? el('p', { className: 'kicker', text: trimText(ch.numberLabel) }) : null,
-      el('h2', { className: 'chapter-title', 'data-focus': true, tabindex: '-1' }, [
-        el('span', { className: 'sr-only', text: 'Bab 2: ' }),
-        createRichContent(ch.title || 'Hal-hal kecil, satu per satu.', book)
-      ])
-    ]);
-    innerOpen.appendChild(band);
-
-    if (hasText(ch.intro)) {
-      var introDiv = el('div', { className: 'copy' });
-      appendRichParagraphs(introDiv, [ch.intro], book);
-      innerOpen.appendChild(introDiv);
-    }
-
-    var items = (ch.items || []).filter(function (it) { return it && (hasText(it.when) || hasText(it.what)); });
-    if (items.length > 0) {
-      var ol1 = el('ol', { className: 'timeline' });
-      items.forEach(function (it) { ol1.appendChild(renderTimelineItem(it, book)); });
-      innerOpen.appendChild(ol1);
-    }
-    innerOpen.appendChild(createFolio(folioNum));
-    pOpen.appendChild(innerOpen);
-
-    // Page 5: Continued timeline + Fold card
-    var pCont = createPage({
-      className: 'page',
-      chapterName: ch.chapterName,
-      dotColor: ch.color,
-      ariaLabel: 'Halaman ' + (folioNum + 1)
-    });
-    var innerCont = el('div', { className: 'page-inner' });
-    if (hasText(ch.runningHead)) innerCont.appendChild(el('p', { className: 'running-head', 'aria-hidden': 'true', text: trimText(ch.runningHead) }));
-
-    var contItems = (ch.continuedItems || []).filter(function (it) { return it && (hasText(it.when) || hasText(it.what)); });
-    var fold = ch.foldedNote;
-    var hasFold = fold && hasText(fold.body);
-
-    if (contItems.length > 0 || hasFold) {
-      var ol2 = el('ol', { className: 'timeline continues' });
-      contItems.forEach(function (it) { ol2.appendChild(renderTimelineItem(it, book)); });
-
-      if (hasFold) {
-        var foldP = el('p');
-        foldP.appendChild(createRichContent(fold.body, book));
-
-        var foldLi = el('li', { className: 'tl-fold' }, [
-          hasText(fold.when) ? el('span', { className: 'tl-when', text: trimText(fold.when) }) : null,
-          el('div', { className: 'discovery' }, [
-            el('div', { className: 'fold-card' }, [
-              el('button', {
-                className: 'fold-toggle',
-                type: 'button',
-                'aria-expanded': 'false',
-                'aria-controls': 'fold-body',
-                'data-discovery': 'lipatan'
-              }, [
-                el('span', { className: 't-main', text: trimText(fold.title || 'Yang ini aku lipat dulu.') }),
-                el('span', { className: 't-sub' }, [
-                  el('span', { className: 'when-closed', text: trimText(fold.openPrompt || 'Buka lipatannya') }),
-                  el('span', { className: 'when-open', text: trimText(fold.closePrompt || 'Lipat lagi') })
-                ])
-              ]),
-              el('div', { className: 'fold-body', id: 'fold-body' }, [
-                el('div', null, foldP)
-              ])
-            ])
-          ])
-        ]);
-        ol2.appendChild(foldLi);
-      }
-      innerCont.appendChild(ol2);
-    }
-
-    if (hasText(ch.closingNote)) {
-      var endNote = el('p', { className: 'annot tl-end' });
-      endNote.appendChild(createRichContent(ch.closingNote, book));
-      innerCont.appendChild(endNote);
-    }
-
-    innerCont.appendChild(createFolio(folioNum + 1));
-    pCont.appendChild(innerCont);
-    return [pOpen, pCont];
-  }
-
-  function renderChapter03(data, folioNum) {
-    var book = data.book || {};
-    var ch = data.chapter03;
-    if (!ch) return [];
-
-    // Page 6: Sky + Collage
-    var pOpen = createPage({
-      className: 'page field-sky tex page-collage',
-      chapterName: ch.chapterName,
-      dotColor: ch.color,
-      ariaLabel: 'Halaman ' + folioNum + ', pembuka bab 3',
-      tab: ch
-    });
-    var innerOpen = el('div', { className: 'page-inner' });
-    if (hasText(ch.numberLabel)) {
-      innerOpen.appendChild(el('p', { className: 'kicker', style: { color: 'var(--cobalt-deep)' }, text: trimText(ch.numberLabel) }));
-    }
-    innerOpen.appendChild(el('h2', {
-      className: 'chapter-title',
-      'data-focus': true,
-      tabindex: '-1',
-      style: { 'margin-bottom': '0' }
-    }, [
-      el('span', { className: 'sr-only', text: 'Bab 3: ' }),
-      createRichContent(ch.title || 'Kenangan favorit', book)
-    ]));
-
-    var hero = ch.heroPhoto;
-    var sec = ch.secondaryPhoto && ch.secondaryPhoto.enabled !== false ? ch.secondaryPhoto : null;
-    var hasHero = hero && hero.enabled !== false;
-    var hasSec = Boolean(sec);
-
-    if (hasHero || hasSec || hasText(ch.ticketLabel)) {
-      var collage = el('div', {
-        className: 'collage' + (hasHero && !hasSec ? ' is-single-photo' : '')
-      });
-
-      var placeholderActiveCount = 0;
-      var collageTagEl = null;
-      var syncCollageTag = function () {
-        if (collageTagEl) collageTagEl.hidden = placeholderActiveCount <= 0;
-      };
-
-      if (hasHero) {
-        var figHero = el('figure', { className: 'snap col-hero', style: { 'margin-bottom': '0' } }, [
-          el('span', { className: 'tape', 'aria-hidden': 'true' })
-        ]);
-        var heroMedia = buildSnapMedia(hero, {
-          develop: true,
-          onFallback: function () {
-            placeholderActiveCount += 1;
-            syncCollageTag();
-          }
-        });
-        if (heroMedia.isPlaceholder) placeholderActiveCount += 1;
-        figHero.appendChild(heroMedia.node);
-        if (hasText(hero.caption)) {
-          var hCap = el('figcaption', { className: 'snap-cap' });
-          hCap.appendChild(createRichContent(hero.caption, book));
-          figHero.appendChild(hCap);
-        }
-        collage.appendChild(figHero);
-      }
-
-      if (hasSec) {
-        var figSmall = el('figure', { className: 'snap col-small', style: { 'margin-top': '22px' } }, [
-          el('span', { className: 'tape tape-lilac', 'aria-hidden': 'true' })
-        ]);
-        var secMedia = buildSnapMedia(sec, {
-          develop: true,
-          onFallback: function () {
-            placeholderActiveCount += 1;
-            syncCollageTag();
-          }
-        });
-        if (secMedia.isPlaceholder) placeholderActiveCount += 1;
-        figSmall.appendChild(secMedia.node);
-        if (hasText(sec.caption)) {
-          var sCap = el('figcaption', { className: 'snap-cap' });
-          sCap.appendChild(createRichContent(sec.caption, book));
-          figSmall.appendChild(sCap);
-        }
-        collage.appendChild(figSmall);
-      }
-
-      if (hasText(ch.ticketLabel) || (placeholderActiveCount > 0 && hasText(ch.placeholderTag))) {
-        var ticketDiv = el('div', { className: 'ticket' });
-        if (hasText(ch.ticketLabel)) {
-          var tCap = el('span', { className: 'snap-cap', style: { margin: '0' } });
-          tCap.appendChild(createRichContent(ch.ticketLabel, book));
-          ticketDiv.appendChild(tCap);
-        }
-        if (hasText(ch.placeholderTag)) {
-          collageTagEl = el('span', {
-            className: 'concept-tag',
-            text: trimText(ch.placeholderTag),
-            hidden: placeholderActiveCount <= 0
-          });
-          ticketDiv.appendChild(collageTagEl);
-        }
-        collage.appendChild(el('div', { className: 'col-ticket' }, ticketDiv));
-      }
-
-      innerOpen.appendChild(collage);
-    }
-
-    innerOpen.appendChild(createFolio(folioNum, { color: 'var(--cobalt-deep)' }));
-    pOpen.appendChild(innerOpen);
-
-    // Page 7: Story + Envelope Letter
-    var pStory = createPage({
-      className: 'page',
-      chapterName: ch.chapterName,
-      dotColor: ch.color,
-      ariaLabel: 'Halaman ' + (folioNum + 1)
-    });
-    var innerStory = el('div', { className: 'page-inner' });
-    if (hasText(ch.runningHead)) innerStory.appendChild(el('p', { className: 'running-head', 'aria-hidden': 'true', text: trimText(ch.runningHead) }));
-    if (hasText(ch.subheading)) {
-      var sub = el('h3', { className: 'sub-title' });
-      sub.appendChild(createRichContent(ch.subheading, book));
-      innerStory.appendChild(sub);
-    }
-
-    var paras = normalizeParagraphs(ch.paragraphs);
-    if (paras.length > 0) {
-      var copyDiv = el('div', { className: 'copy' });
-      appendRichParagraphs(copyDiv, paras, book);
-      innerStory.appendChild(copyDiv);
-    }
-
-    var letter = ch.letter;
-    if (letter && hasText(letter.body)) {
-      var letterRegion = el('div', {
-        className: 'letter',
-        id: 'letter-1',
-        tabindex: '-1',
-        role: 'region',
-        'aria-label': 'Surat dari amplop'
-      });
-      if (hasText(letter.greeting)) {
-        var greetP = el('p', { className: 'greet' });
-        greetP.appendChild(createRichContent(letter.greeting, book));
-        letterRegion.appendChild(greetP);
-      }
-      appendRichParagraphs(letterRegion, letter.body, book);
-      if (hasText(letter.signature)) {
-        var signP = el('p', { className: 'sign' });
-        signP.appendChild(createRichContent(letter.signature, book));
-        letterRegion.appendChild(signP);
-      }
-      letterRegion.appendChild(el('button', {
-        className: 'btn-plain',
-        type: 'button',
-        'data-action': 'close-letter',
-        text: trimText(letter.closeButtonLabel || 'Masukkan lagi ke amplop')
-      }));
-
-      var envBtn = el('button', {
-        className: 'envelope',
-        type: 'button',
-        'aria-expanded': 'false',
-        'aria-controls': 'letter-1',
-        'data-discovery': 'amplop'
-      }, [
-        el('span', { className: 'env-back', 'aria-hidden': 'true' }),
-        el('span', { className: 'env-flap', 'aria-hidden': 'true' }, el('span', { className: 'env-seal' })),
-        el('span', { className: 'env-front', 'aria-hidden': 'true' }),
-        el('span', { className: 'env-label' }, [
-          el('span', { className: 'to', text: trimText(letter.envelopeTo || 'untuk kamu') }),
-          el('span', { className: 'act' }, [
-            el('span', { className: 'when-closed', text: trimText(letter.openPrompt || 'Buka amplopnya') }),
-            el('span', { className: 'when-open', text: trimText(letter.openedPrompt || 'Surat sedang dibuka') })
-          ])
-        ])
-      ]);
-
-      innerStory.appendChild(el('div', { className: 'discovery envelope-zone' }, [envBtn, letterRegion]));
-    }
-
-    innerStory.appendChild(createFolio(folioNum + 1));
-    pStory.appendChild(innerStory);
-    return [pOpen, pStory];
-  }
-
-  function renderChapter04(data, folioNum) {
-    var book = data.book || {};
-    var ch = data.chapter04;
-    if (!ch) return [];
-
-    // Page 8: Reflective quote
-    var pOpen = createPage({
-      className: 'page',
-      chapterName: ch.chapterName,
-      dotColor: ch.color,
-      ariaLabel: 'Halaman ' + folioNum + ', pembuka bab 4',
-      tab: ch
-    });
-    var innerOpen = el('div', { className: 'page-inner' });
-    var reflectDiv = el('div', { className: 'reflect' }, [
-      hasText(ch.numberLabel) ? el('p', { className: 'kicker', style: { color: 'var(--lilac-deep)' }, text: trimText(ch.numberLabel) }) : null,
-      el('h2', { className: 'sub-title', 'data-focus': true, tabindex: '-1' }, [
-        el('span', { className: 'sr-only', text: 'Bab 4: ' }),
-        createRichContent(ch.title || 'Yang aku hargai', book)
-      ])
-    ]);
-
-    var q = ch.quote;
-    if (q && hasText(q.text)) {
-      var fig = el('figure', { className: 'quote-card' }, [
-        el('span', { className: 'tape tape-mint', 'aria-hidden': 'true' })
-      ]);
-      var bq = el('blockquote');
-      bq.appendChild(createRichContent(q.text, book));
-      fig.appendChild(bq);
-      if (hasText(q.date)) {
-        var cap = el('figcaption');
-        if (hasText(q.datePrefix)) cap.appendChild(document.createTextNode(trimText(q.datePrefix) + ' '));
-        cap.appendChild(createRichContent(q.date, book));
-        fig.appendChild(cap);
-      }
-      reflectDiv.appendChild(fig);
-    }
-
-    innerOpen.appendChild(reflectDiv);
-    innerOpen.appendChild(createFolio(folioNum));
-    pOpen.appendChild(innerOpen);
-
-    // Page 9: Reasons + Herbarium
-    var pReasons = createPage({
-      className: 'page',
-      chapterName: ch.chapterName,
-      dotColor: ch.color,
-      ariaLabel: 'Halaman ' + (folioNum + 1)
-    });
-    var innerReasons = el('div', { className: 'page-inner' });
-    if (hasText(ch.runningHead)) innerReasons.appendChild(el('p', { className: 'running-head', 'aria-hidden': 'true', text: trimText(ch.runningHead) }));
-    if (hasText(ch.subheading)) {
-      var sub = el('h3', { className: 'sub-title' });
-      sub.appendChild(createRichContent(ch.subheading, book));
-      innerReasons.appendChild(sub);
-    }
-
-    var reasonsList = (ch.reasons || []).map(trimText).filter(Boolean);
-    if (reasonsList.length > 0) {
-      var ul = el('ul', { className: 'reasons' });
-      reasonsList.forEach(function (rText) {
-        var span = el('span');
-        span.appendChild(createRichContent(rText, book));
-        ul.appendChild(el('li', null, [createSvgFromMarkup(ICONS.sparkBullet), span]));
-      });
-      innerReasons.appendChild(ul);
-    }
-
-    var herb = ch.herbarium;
-    var hasHerbContent = herb && herb.enabled !== false && (hasText(herb.from) || hasText(herb.date) || hasText(herb.note));
-    if (hasHerbContent) {
-      var labels = herb.labels || {};
-      var dl = el('dl');
-      var addHerbRow = function (dtLabel, ddVal) {
-        if (!hasText(ddVal)) return;
-        dl.appendChild(el('dt', { text: dtLabel }));
-        var dd = el('dd');
-        dd.appendChild(createRichContent(ddVal, book));
-        dl.appendChild(dd);
-      };
-      addHerbRow(labels.from || 'Dari', herb.from);
-      addHerbRow(labels.date || 'Tanggal', herb.date);
-      addHerbRow(labels.note || 'Catatan', herb.note);
-
-      var flowerBtn = el('button', {
-        className: 'herb-flower',
-        type: 'button',
-        'aria-pressed': 'false',
-        'data-discovery': 'bunga',
-        'data-state-attr': 'aria-pressed'
-      }, [
-        el('span', { className: 'sr-only' }, [
-          el('span', { className: 'when-closed', text: 'Tempelkan bunga kering ke kertas' }),
-          el('span', { className: 'when-open', text: 'Lepas bunganya dari kertas' })
-        ]),
-        el('span', { className: 'tape', 'aria-hidden': 'true' }),
-        createSvgFromMarkup(ICONS.herbFlower)
-      ]);
-
-      var herbZone = el('div', { className: 'herbarium-zone discovery' }, [
-        el('div', { className: 'herbarium' }, [
-          el('div', { className: 'herb-slot' }, [
-            el('span', { className: 'herb-slot-label', 'aria-hidden': 'true', text: trimText(herb.slotLabel || 'tempel di sini') }),
-            flowerBtn
-          ]),
-          el('div', { className: 'herb-label' }, dl)
-        ]),
-        hasText(herb.hint) ? el('p', { className: 'hint herb-hint', text: trimText(herb.hint) }) : null
-      ]);
-      innerReasons.appendChild(herbZone);
-    }
-
-    innerReasons.appendChild(createFolio(folioNum + 1));
-    pReasons.appendChild(innerReasons);
-    return [pOpen, pReasons];
-  }
-
-  function renderChapter05(data, folioNum) {
-    var book = data.book || {};
-    var ch = data.chapter05;
-    if (!ch) return [];
-
-    // Page 10: Pause page
-    var pPause = createPage({
-      className: 'page',
-      chapterName: ch.chapterName,
-      dotColor: ch.color,
-      ariaLabel: 'Halaman ' + folioNum + ', pembuka bab 5',
-      tab: ch
-    });
-    var innerPause = el('div', { className: 'page-inner' });
-    var pauseBox = el('div', { className: 'pause' }, [
-      hasText(ch.numberLabel) ? el('p', { className: 'kicker', style: { color: 'var(--tomato-deep)' }, text: trimText(ch.numberLabel) }) : null,
-      el('h2', { className: 'chapter-title', 'data-focus': true, tabindex: '-1' }, [
-        el('span', { className: 'sr-only', text: 'Bab 5: ' }),
-        createRichContent(ch.title || 'Pertanyaan', book)
+    inner.appendChild(el('div', { className: 'toc-extra' }, [
+      el('p', { className: 'toc-mark', id: 'toc-mark', hidden: true }, [
+        document.createTextNode(trimText(toc.markNoticePrefix || 'Pita pembatas ada di') + ' '),
+        el('span', { className: 'js-mark-page', text: 'hal. 1' }),
+        document.createTextNode('. '),
+        el('button', { className: 'link-btn', type: 'button', 'data-action': 'goto-mark', text: trimText(toc.markGotoLabel || 'Buka halamannya') })
       ]),
-      hasText(ch.pauseLine) ? el('p', { className: 'pause-line', text: trimText(ch.pauseLine) }) : null,
-      createSvgFromMarkup(ICONS.pauseWave)
-    ]);
-    innerPause.appendChild(pauseBox);
-    innerPause.appendChild(createFolio(folioNum));
-    pPause.appendChild(innerPause);
-
-    // Page 11: Main Question
-    var pQuestion = createPage({
-      className: 'page field-dark tex framed',
-      chapterName: ch.chapterName,
-      dotColor: ch.color,
-      ariaLabel: 'Halaman ' + (folioNum + 1) + ', pertanyaan'
-    });
-    var innerQ = el('div', { className: 'page-inner' });
-    var qWrap = el('div', { className: 'question' });
-
-    if (hasText(ch.questionKicker)) {
-      var qk = el('p', { className: 'kicker' });
-      qk.appendChild(createRichContent(ch.questionKicker, book));
-      qWrap.appendChild(qk);
-    }
-
-    var qTitle = el('h3', { className: 'question-title', id: 'the-question' });
-    qTitle.appendChild(createRichContent(ch.questionTitle || '[NAMA DIA], mau jadi pacarku?', book));
-    qWrap.appendChild(qTitle);
-
-    if (hasText(ch.questionBody)) {
-      var qCopy = el('div', { className: 'copy' });
-      appendRichParagraphs(qCopy, ch.questionBody, book);
-      qWrap.appendChild(qCopy);
-    }
-
-    qWrap.appendChild(el('div', { className: 'answers', role: 'group', 'aria-labelledby': 'the-question' }, [
-      el('button', { className: 'answer-btn answer-yes', type: 'button', id: 'answer-yes', text: trimText(ch.yesButtonLabel || 'Iya, mau') }),
-      el('button', { className: 'answer-btn answer-talk', type: 'button', id: 'answer-talk', text: trimText(ch.talkButtonLabel || 'Aku mau ngobrol dulu') })
+      el('button', { className: 'link-btn', type: 'button', 'data-action': 'close', text: trimText(toc.closeBookLabel || 'Tutup buku') })
     ]));
-
-    if (hasText(ch.answerNote)) {
-      qWrap.appendChild(el('p', { className: 'answer-note', text: trimText(ch.answerNote) }));
-    }
-
-    innerQ.appendChild(qWrap);
-    innerQ.appendChild(createFolio(folioNum + 1));
-    pQuestion.appendChild(innerQ);
-    return [pPause, pQuestion];
+    return shell.page;
   }
 
-  function renderEnding(data, folioNum, discoveryCount) {
+  function renderEnding(data, discoveryCount) {
     var book = data.book || {};
     var end = data.ending;
     if (!end) return [];
 
-    // Page 12: Replies
-    var pReply = createPage({
-      className: 'page page-ending tex framed',
-      chapterName: end.chapterName,
-      dotColor: end.color,
-      ariaLabel: 'Halaman ' + folioNum + ', penutup',
-      locked: true,
-      tab: end
-    });
-    var innerReply = el('div', { className: 'page-inner' });
-
+    var reply = createPage({ className: 'page page-ending tex framed', chapterName: end.chapterName, dotColor: end.color, locked: true, tab: end, ariaSuffix: 'penutup', anchor: 'ending:reply' });
     var yesData = end.yesReply || {};
-    var yesHeadTitle = el('h2', { className: 'question-title', 'data-focus': true, tabindex: '-1' });
-    yesHeadTitle.appendChild(createRichContent(yesData.title || 'Makasih, [NAMA DIA].', book));
-    var stampEl = el('p', { className: 'stamp', 'aria-hidden': 'true' }, [
-      el('span', null, [
-        document.createTextNode(trimText(yesData.stampLabel || 'diterima')),
-        el('small', { className: 'js-today', text: '[tanggal]' })
-      ])
-    ]);
     var yesCopy = el('div', { className: 'copy' });
-    appendRichParagraphs(yesCopy, yesData.paragraphs, book);
-
-    innerReply.appendChild(el('div', { className: 'ending ending-yes', 'data-ending': 'iya' }, [
-      hasText(end.kicker) ? el('p', { className: 'kicker', style: { color: 'var(--tomato-deep)' }, text: trimText(end.kicker) }) : null,
-      el('div', { className: 'ending-head' }, [yesHeadTitle, stampEl]),
+    normalizeParagraphs(yesData.paragraphs).forEach(function (t) { yesCopy.appendChild(richEl('p', null, t, book)); });
+    reply.inner.appendChild(el('div', { className: 'ending ending-yes', 'data-ending': 'iya' }, [
+      hasText(end.kicker) ? el('p', { className: 'kicker kicker-tomato', text: trimText(end.kicker) }) : null,
+      el('div', { className: 'ending-head' }, [
+        richEl('h2', { className: 'question-title', 'data-focus': true, tabindex: '-1' }, yesData.title || 'Makasih, [NAMA DIA].', book),
+        el('p', { className: 'stamp', 'aria-hidden': 'true' }, [
+          el('span', null, [document.createTextNode(trimText(yesData.stampLabel || 'diterima')), el('small', { className: 'js-today', text: '[tanggal]' })])
+        ])
+      ]),
       yesCopy
     ]));
 
     var talkData = end.talkReply || {};
-    var talkHeadTitle = el('h2', { className: 'question-title', 'data-focus': true, tabindex: '-1' });
-    talkHeadTitle.appendChild(createRichContent(talkData.title || 'Boleh banget. Kita ngobrol, ya.', book));
     var talkCopy = el('div', { className: 'copy' });
-    appendRichParagraphs(talkCopy, talkData.paragraphs, book);
-
-    innerReply.appendChild(el('div', { className: 'ending ending-talk', 'data-ending': 'ngobrol' }, [
-      hasText(end.kicker) ? el('p', { className: 'kicker', style: { color: 'var(--mint-deep)' }, text: trimText(end.kicker) }) : null,
-      el('div', { className: 'ending-head' }, [talkHeadTitle, createSvgFromMarkup(ICONS.teaCup)]),
+    normalizeParagraphs(talkData.paragraphs).forEach(function (t) { talkCopy.appendChild(richEl('p', null, t, book)); });
+    reply.inner.appendChild(el('div', { className: 'ending ending-talk', 'data-ending': 'ngobrol' }, [
+      hasText(end.kicker) ? el('p', { className: 'kicker kicker-mint', text: trimText(end.kicker) }) : null,
+      el('div', { className: 'ending-head' }, [
+        richEl('h2', { className: 'question-title', 'data-focus': true, tabindex: '-1' }, talkData.title || 'Boleh banget. Kita ngobrol, ya.', book),
+        svg(ICONS.teaCup)
+      ]),
       talkCopy
     ]));
 
-    innerReply.appendChild(createFolio(folioNum));
-    pReply.appendChild(innerReply);
-
-    // Page 13: Tamat
     var tamat = end.tamat || {};
-    var pTamat = createPage({
-      className: 'page',
-      chapterName: end.chapterName,
-      dotColor: end.color,
-      ariaLabel: 'Halaman ' + (folioNum + 1) + ', tamat',
-      locked: true
-    });
-    var innerTamat = el('div', { className: 'page-inner' });
-
+    var tp = createPage({ className: 'page page-tamat', chapterName: end.chapterName, dotColor: end.color, locked: true, ariaSuffix: 'tamat', anchor: 'ending:tamat' });
     var frameBox = el('div', { className: 'empty-frame' });
     var emptyText = el('span', { className: 'inside', text: trimText(tamat.emptyFrameText || 'halaman ini sengaja dikosongin') });
     if (tamat.photo && hasText(tamat.photo.src)) {
-      var frameImg = el('img', {
-        className: 'inside-photo',
-        src: trimText(tamat.photo.src),
-        alt: trimText(tamat.photo.alt || 'Foto penutup')
-      });
-      frameImg.addEventListener('error', function () {
-        frameBox.innerHTML = '';
-        frameBox.appendChild(emptyText);
-      }, { once: true });
-      frameBox.appendChild(frameImg);
+      var img = el('img', { className: 'inside-photo', src: trimText(tamat.photo.src), alt: trimText(tamat.photo.alt || 'Foto penutup') });
+      img.addEventListener('error', function () { frameBox.innerHTML = ''; frameBox.appendChild(emptyText); }, { once: true });
+      frameBox.appendChild(img);
     } else {
       frameBox.appendChild(emptyText);
     }
-
-    var tamatWrap = el('div', { className: 'tamat-wrap' }, [
+    var wrap = el('div', { className: 'tamat-wrap' }, [
       el('p', { className: 'tamat', text: trimText(tamat.title || 'Tamat.') }),
       hasText(tamat.subtitle) ? el('p', { className: 'annot', text: trimText(tamat.subtitle) }) : null,
       frameBox
     ]);
-
     if (discoveryCount > 0) {
-      tamatWrap.appendChild(el('p', { className: 'found-line' }, [
+      wrap.appendChild(el('p', { className: 'found-line' }, [
         document.createTextNode(trimText(tamat.foundPrefix || 'Kamu menemukan') + ' '),
         el('span', { className: 'js-found', text: '0' }),
         document.createTextNode(' ' + trimText(tamat.foundMiddle || 'dari') + ' '),
@@ -1173,87 +897,81 @@
         document.createTextNode(' ' + trimText(tamat.foundSuffix || 'catatan tersembunyi.'))
       ]));
     }
-
-    tamatWrap.appendChild(el('div', { className: 'end-actions' }, [
+    wrap.appendChild(el('div', { className: 'end-actions' }, [
       el('button', { className: 'btn-plain', type: 'button', 'data-action': 'toc', text: trimText(tamat.tocButtonLabel || 'Ke daftar isi') }),
       el('button', { className: 'btn-plain', type: 'button', 'data-action': 'close', text: trimText(tamat.closeButtonLabel || 'Tutup buku') })
     ]));
-
-    innerTamat.appendChild(tamatWrap);
-    innerTamat.appendChild(createFolio(folioNum + 1));
-    pTamat.appendChild(innerTamat);
-    return [pReply, pTamat];
+    tp.inner.appendChild(wrap);
+    return [reply, tp];
   }
 
-  function populateTocRows(tocPage, chaptersList, tocCfg) {
+  function populateToc(tocPage, entries, ending) {
     var ol = tocPage.querySelector('#toc-list');
     if (!ol) return;
     ol.innerHTML = '';
-    chaptersList.forEach(function (entry) {
-      var chipChildren = entry.isStar
-        ? createSvgFromMarkup(ICONS.tocStar)
-        : document.createTextNode(entry.number || '');
+    entries.forEach(function (entry) {
       var btn = el('button', {
-        className: 'toc-row',
-        type: 'button',
+        className: 'toc-row', type: 'button',
         'data-goto': String(entry.pageIndex),
         'data-needs-answer': entry.locked ? true : null,
-        style: { '--chip': entry.chipColor || 'var(--butter)' }
+        style: { '--chip': entry.chip || 'var(--butter)', '--chip-ink': entry.chipInk || 'var(--ink)' }
       }, [
-        el('span', { className: 'toc-chip', 'aria-hidden': 'true' }, chipChildren),
+        el('span', { className: 'toc-chip', 'aria-hidden': 'true' }, entry.isStar ? svg(ICONS.tocStar) : document.createTextNode(entry.mini || '')),
         el('span', { className: 'toc-name', text: entry.title }),
         el('span', { className: 'toc-dots', 'aria-hidden': 'true' }),
         el('span', { className: 'toc-pg', text: String(entry.pageIndex) }),
-        entry.locked && hasText(tocCfg.lockNote) ? el('span', { className: 'toc-lock', text: trimText(tocCfg.lockNote) }) : null
+        entry.locked && hasText(ending.lockNote) ? el('span', { className: 'toc-lock', text: trimText(ending.lockNote) }) : null
       ]);
       ol.appendChild(el('li', null, btn));
     });
   }
 
+  /* ---------- main ---------- */
   function renderStory() {
     var data = window.STORY_CONTENT;
-    var pagesContainer = document.getElementById('pages');
-    if (!data || !pagesContainer) return;
+    var container = document.getElementById('pages');
+    if (!data || !container) return;
+    var book = data.book || {};
+    var bookEl = document.getElementById('book');
+    var spread = bookEl && bookEl.getAttribute('data-mode') === 'spread';
+    var measure = createMeasurer();
 
     renderCoverAndChrome(data);
-    pagesContainer.innerHTML = '';
+    container.innerHTML = '';
 
-    var endpaperPage = renderEndpaper(data);
-    var tocPage = renderTocShell(data);
-    pagesContainer.appendChild(endpaperPage);
-    pagesContainer.appendChild(tocPage);
+    var all = [renderEndpaper(data), renderTocShell(data)];
+    var entries = [];
+    var prevCh = null;
+    (data.chapters || []).forEach(function (ch) {
+      // In a two-page spread the question must sit on the right-hand page, so the locked
+      // ending always starts on a fresh spread and is never visible before answering.
+      if (spread && ch.layout === 'pause' && all.length % 2 === 1) all.push(fillerPage(prevCh).page);
+      var shells = renderChapter(ch, book, measure);
+      if (!shells.length) return;
+      entries.push({ pageIndex: all.length, title: chapterLabel(ch), mini: ch.tabMini, chip: ch.chipCssVar || ch.color, chipInk: ch.tabInk });
+      shells.forEach(function (s) { all.push(s.page); });
+      prevCh = ch;
+    });
 
-    var tocEntries = [];
-    var nextFolio = 2;
+    all.forEach(function (p) { container.appendChild(p); });
+    var discoveryCount = container.querySelectorAll('[data-discovery]').length;
 
-    var appendChapter = function (cfg, renderedPages, isStar, locked) {
-      if (!renderedPages || !renderedPages.length) return;
-      var startIndex = nextFolio;
-      renderedPages.forEach(function (p) { pagesContainer.appendChild(p); });
-      tocEntries.push({
-        pageIndex: startIndex,
-        number: cfg.tocNumber || '',
-        title: trimText(cfg.tocTitle || cfg.tabLabel || cfg.chapterName),
-        chipColor: cfg.chipCssVar || cfg.color,
-        isStar: !!isStar,
-        locked: !!locked
-      });
-      nextFolio += renderedPages.length;
-    };
-
-    if (data.chapter01) appendChapter(data.chapter01, renderChapter01(data, nextFolio), false, false);
-    if (data.chapter02) appendChapter(data.chapter02, renderChapter02(data, nextFolio), false, false);
-    if (data.chapter03) appendChapter(data.chapter03, renderChapter03(data, nextFolio), false, false);
-    if (data.chapter04) appendChapter(data.chapter04, renderChapter04(data, nextFolio), false, false);
-    if (data.chapter05) appendChapter(data.chapter05, renderChapter05(data, nextFolio), false, false);
-
-    // Count active discoveries placed across chapters so far
-    var discoveryCount = pagesContainer.querySelectorAll('[data-discovery]').length;
     if (data.ending) {
-      appendChapter(data.ending, renderEnding(data, nextFolio, discoveryCount), true, true);
+      var endShells = renderEnding(data, discoveryCount);
+      entries.push({ pageIndex: all.length, title: trimText(data.ending.tocTitle || 'Penutup'), chip: data.ending.chipCssVar || data.ending.color, isStar: true, locked: true });
+      endShells.forEach(function (s) { all.push(s.page); container.appendChild(s.page); });
     }
 
-    populateTocRows(tocPage, tocEntries, data.ending || {});
+    // Number pages and label them for assistive tech.
+    all.forEach(function (p, i) {
+      if (i === 0) return;
+      var f = p.querySelector('.folio');
+      if (f) f.textContent = String(i);
+      var suffix = p.getAttribute('data-aria-suffix');
+      p.setAttribute('aria-label', 'Halaman ' + i + (suffix ? ', ' + suffix : ''));
+    });
+
+    populateToc(all[1], entries, data.ending || {});
   }
 
   window.renderStoryBookContent = renderStory;
