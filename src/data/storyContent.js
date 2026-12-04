@@ -334,14 +334,11 @@ window.STORY_CONTENT = {
    */
   museum: {
     title: 'Agni',
-    subtitle: 'Mahakarya yang bikin Mona Lisa nangis',
-    meta: '17 karya · Koleksi pribadi Alfitra N.M · 2026',
     enterHint: 'geser buat masuk',
     exitLabel: 'Keluar dari pameran',
     prevLabel: 'Karya sebelumnya',
     nextLabel: 'Karya berikutnya',
     closingTitle: 'Terima kasih sudah berkunjung.',
-    closingNote: 'Dilarang menyentuh karya. Kecuali sudah dapat izin dari kurator.',
     backLabel: 'Kembali ke buku',
     works: [
       { src: 'assets/story/pameran/pameran-01.jpg', title: 'Potret dengan Kacamata Bulat', medium: 'Kamera depan di atas kenyataan' },

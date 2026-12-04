@@ -121,7 +121,7 @@ html.museum-open, html.museum-open body { overflow: hidden; }
 .mz-closing { margin: 0; font-family: var(--f-display); font-style: italic; font-weight: 600; font-size: clamp(2.2rem, 1.4rem + 3vw, 3.4rem); line-height: 1.05; color: #F3DFA8; }
 .mz-note { margin: 20px 0 30px; font-family: var(--f-hand); font-size: 1.08rem; line-height: 1.4; color: rgba(239, 231, 214, .78); }
 .mz-back {
-  min-height: 48px; padding: 0 22px; border-radius: 10px; cursor: pointer;
+  margin-top: 30px; min-height: 48px; padding: 0 22px; border-radius: 10px; cursor: pointer;
   background: var(--butter); color: var(--ink); border: 2px solid var(--ink);
   font-weight: 700; font-size: 1rem; box-shadow: 4px 4px 0 var(--tomato);
   transition: transform .3s ease, box-shadow .3s ease;

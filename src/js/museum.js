@@ -20,7 +20,7 @@
   var FRAMES = ['black', 'oak', 'white', 'gold'];
 
   var root = null, hall = null, items = [], works = [], counter = null, progress = null;
-  var prevBtn = null, nextBtn = null, zoom = null, zoomImg = null, zoomPlaque = null;
+  var prevBtn = null, nextBtn = null, zoom = null, zoomImg = null;
   var opener = null, zoomIndex = -1, current = 0, wheelLock = 0, scrollRaf = 0;
 
   function txt(v) { return v == null ? '' : String(v).trim(); }
@@ -41,13 +41,6 @@
   }
 
   /* ---------- membangun galeri (sekali, saat pertama dibuka) ---------- */
-  function plaque(w, i, extraCls) {
-    var p = el('div', 'mz-plaque' + (extraCls ? ' ' + extraCls : ''));
-    p.appendChild(el('span', 'mz-no', 'No. ' + pad(i + 1)));
-    p.appendChild(el('span', 'mz-title', txt(w.title) || 'Tanpa judul'));
-    if (txt(w.medium)) p.appendChild(el('span', 'mz-medium', txt(w.medium)));
-    return p;
-  }
 
   function rope() {
     var r = el('div', 'mz-rope');
@@ -111,9 +104,6 @@
       btn.appendChild(el('span', 'mz-dim'));
       btn.addEventListener('click', function () { openZoom(i); });
       piece.appendChild(btn);
-      var cap = el('figcaption');
-      cap.appendChild(plaque(w, i));
-      piece.appendChild(cap);
       fig.appendChild(piece);
       fig.appendChild(rope());
       hall.appendChild(fig);
@@ -182,9 +172,7 @@
     var zoomBody = el('div', 'mz-zoom-body');
     zoomImg = el('img', 'mz-zoom-img');
     zoomImg.alt = '';
-    zoomPlaque = el('div', 'mz-zoom-plaque');
     zoomBody.appendChild(zoomImg);
-    zoomBody.appendChild(zoomPlaque);
     zoom.appendChild(zoomBody);
     zoom.appendChild(zoomClose);
     zoom.addEventListener('click', function (e) { if (e.target === zoom || e.target === zoomBody) closeZoom(); });
@@ -246,8 +234,6 @@
     zoomIndex = i;
     zoomImg.src = txt(w.src);
     zoomImg.alt = txt(w.alt) || txt(w.title);
-    zoomPlaque.innerHTML = '';
-    zoomPlaque.appendChild(plaque(w, i, 'is-large'));
     zoom.hidden = false;
     zoom.classList.remove('is-open');
     void zoom.offsetWidth;
