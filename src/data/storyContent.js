@@ -30,12 +30,12 @@ window.STORY_CONTENT = {
     pageTitle: 'Buku cerita kecil untuk kamu',
     srTitle: 'Buku cerita kecil',
     spineTitle: 'cerita kecil',
-    kicker: 'buku nomor satu',
-    title: 'Sebuah cerita pendek, buat kamu.',
+    kicker: '',
+    title: 'Dear Agni',
     recipientName: 'Agni',
-    authorName: '[NAMAMU]',
+    authorName: 'Alfitra N.M',
     openButtonLabel: 'Buka bukunya',
-    coverHelpText: 'Balik halaman lewat sudut kertas, tombol di bawah buku, geser layar, atau panah keyboard.',
+    coverHelpText: '',
     coverLabelKeys: {
       to: 'Untuk',
       from: 'Dari'
@@ -319,12 +319,12 @@ window.STORY_CONTENT = {
       title: 'The Next Chapter',
       // Halaman pertanyaan langsung setelah judul Chapter VI
       question: {
-        kicker: 'Oke. Ini bagian yang bikin aku deg-degan.',
+        kicker: '',
         title: '[NAMA DIA], mau jadi pacarku?',
-        body: 'Jawab jujur aja, ya. Dua jawaban di bawah sama-sama boleh, dan aku tetap senang kamu sudah baca sampai sini.',
+        body: '',
         yesButtonLabel: 'Iya, mau',
         talkButtonLabel: 'Aku mau ngobrol dulu',
-        answerNote: 'Halaman penutup terbuka setelah kamu memilih.'
+        answerNote: ''
       }
     }
   ],

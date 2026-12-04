@@ -9,48 +9,97 @@
   var spreadMQ = mq('(min-width: 900px) and (min-height: 560px)');
   function reduce() { return reduceMQ.matches; }
 
-  var DUR = { flip: 1050, chapter: 900, open: 1400, close: 1200 };
-  var EASE_FLIP = 'cubic-bezier(.6,.02,.24,1)';
-  var EASE_OPEN = 'cubic-bezier(.58,.04,.2,1)';
+  var DUR = { flip: 1100, chapter: 950, open: 1500, close: 1300 };
 
-  /**
-   * Page-turn keyframes. A real page lifts off the paper, bends slightly while it
-   * travels (skew), and settles flat on the other side. `sign` is -1 for turning
-   * forward (rotating left over the spine) and +1 for turning back.
+  /*
+   * MOTION ENGINE
+   * Every turning surface (page or cover) is animated with densely sampled keyframes
+   * on a linear timeline. The easing is baked into the samples, which means:
+   *  - the 90° point always lands exactly halfway, so the front face can be swapped for
+   *    the back face at that instant (no reliance on `backface-visibility`, which some
+   *    browsers drop and then show mirrored text), and
+   *  - light, shadow and lift stay perfectly in sync with the angle.
+   * The symmetric curve mimics a real page: it peels off slowly, swings fast across the
+   * spine, and settles gently.
    */
-  function turnFrames(persp, sign, fadeOut, fadeIn) {
-    var f = function (deg, lift, skew, offset, opacity) {
-      var frame = { transform: 'perspective(' + persp + 'px) translateZ(' + lift + 'px) rotateY(' + (sign * deg) + 'deg) skewY(' + (sign * skew) + 'deg)' };
-      if (offset != null) frame.offset = offset;
-      if (opacity != null) frame.opacity = opacity;
-      return frame;
-    };
-    return [
-      f(0, 0, 0, null, fadeIn ? 0 : 1),
-      f(38, 10, -1.4, .28, 1),
-      f(90, 18, 0, .52),
-      f(146, 10, 1.2, .78, fadeOut ? .85 : 1),
-      f(180, 0, 0, null, fadeOut ? 0 : 1)
-    ];
+  var SAMPLES = 36;
+  function easeTurn(t) {
+    var cubic = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    var sine = -(Math.cos(Math.PI * t) - 1) / 2;
+    return cubic * .55 + sine * .45;
   }
-
-  /** Cover keyframes: lifts toward the reader while it swings open. */
-  function coverFrames(from, to, single) {
-    var mid = (from + to) / 2;
-    var frames = [
-      { transform: 'perspective(2600px) translateZ(0px) rotateY(' + from + 'deg)' },
-      { transform: 'perspective(2600px) translateZ(26px) rotateY(' + mid + 'deg)', offset: .5 },
-      { transform: 'perspective(2600px) translateZ(0px) rotateY(' + to + 'deg)' }
-    ];
-    if (single) {
-      // On phones the cover swings away and fades as it passes the spine.
-      var opening = to < from;
-      frames[0].opacity = opening ? 1 : 0;
-      frames[1].opacity = 1;
-      frames[2].opacity = opening ? 0 : 1;
-      frames.splice(opening ? 2 : 1, 0, { transform: 'perspective(2600px) translateZ(14px) rotateY(-140deg)', opacity: 1, offset: opening ? .8 : .2 });
+  function sample(fn) {
+    var frames = [];
+    for (var i = 0; i <= SAMPLES; i++) {
+      var t = i / SAMPLES;
+      var f = fn(t, easeTurn(t));
+      f.offset = t;
+      frames.push(f);
     }
     return frames;
+  }
+  /** Face visibility that flips exactly at the halfway (90°) mark. */
+  function faceFrames(visibleFirst) {
+    var a = visibleFirst ? 'visible' : 'hidden', b = visibleFirst ? 'hidden' : 'visible';
+    return [{ visibility: a, offset: 0 }, { visibility: a, offset: .5 }, { visibility: b, offset: .5 }, { visibility: b, offset: 1 }];
+  }
+  function r2(n) { return Math.round(n * 100) / 100; }
+
+  /**
+   * Page turn from angle `from` to `to` (degrees around the spine). The page lifts off
+   * the paper (translateZ) and its free edge trails slightly (skew) like real paper.
+   * `fade` fades the page out at the end (phones, where there is no left page) and
+   * `fadeIn` fades it in at the start (turning back on phones).
+   */
+  function turnFrames(persp, from, to, fade, fadeIn) {
+    var dir = to > from ? 1 : -1;
+    return sample(function (t, e) {
+      var deg = from + (to - from) * e;
+      var travel = Math.abs(deg - from) / 180;
+      var lift = Math.sin(Math.PI * travel) * 18;
+      var skew = -dir * Math.sin(2 * Math.PI * travel) * 1.1;
+      var f = { transform: 'perspective(' + persp + 'px) translateZ(' + r2(lift) + 'px) rotateY(' + r2(deg) + 'deg) skewY(' + r2(skew) + 'deg)' };
+      if (fade) f.opacity = r2(travel > .8 ? 1 - (travel - .8) / .2 : 1);
+      if (fadeIn) f.opacity = r2(travel < .2 ? travel / .2 : 1);
+      return f;
+    });
+  }
+  /** Shading of each face: darker the more it tilts away from the reader. */
+  function shadeFrames(from, to, face) {
+    return sample(function (t, e) {
+      var a = Math.abs(from + (to - from) * e);           // 0..180
+      var tilt = face === 'front' ? Math.min(a, 90) / 90 : Math.min(180 - a, 90) / 90;
+      return { opacity: r2(tilt * (face === 'front' ? .42 : .5)) };
+    });
+  }
+  function castFrames() {
+    // Shadow the lifting page throws on the page underneath; gone once it passes 90°.
+    return sample(function (t, e) {
+      var p = Math.min(e * 2, 1);
+      return { opacity: r2(Math.sin(Math.PI * p) * .8), transform: 'scaleX(' + r2(1 - p) + ')' };
+    });
+  }
+  function sheenFrames() {
+    return sample(function (t, e) {
+      return { opacity: r2(Math.sin(Math.PI * e) * .9), backgroundPosition: r2(110 - 120 * e) + '% 0' };
+    });
+  }
+  /** Cover swing; on phones the cover fades as it passes the spine. */
+  function coverFrames(from, to, single) {
+    var opening = to < from;
+    return sample(function (t, e) {
+      var deg = from + (to - from) * e;
+      var travel = Math.abs(deg - from) / 180;
+      var f = { transform: 'perspective(2600px) translateZ(' + r2(Math.sin(Math.PI * travel) * 30) + 'px) rotateY(' + r2(deg) + 'deg)' };
+      if (single) {
+        var a = Math.abs(deg); // 0 closed .. 180 open
+        f.opacity = r2(a > 140 ? 1 - (a - 140) / 40 : 1);
+      }
+      return f;
+    });
+  }
+  function bookSlideFrames(fromPct, toPct) {
+    return sample(function (t, e) { return { transform: 'translateX(' + r2(fromPct + (toPct - fromPct) * e) + '%)' }; });
   }
   var EASE_SOFT = 'cubic-bezier(.2,.7,.2,1)';
   var STORE_KEY = 'buku-cerita-pembatas-v2';
@@ -326,12 +375,7 @@
     if (reduce()) { done(); return; }
     book.setAttribute('data-state', 'opening');
     desk.classList.remove('is-closed');
-    var spread = state.mode === 'spread';
-    anims.push(cover.animate(coverFrames(0, -180, !spread), { duration: DUR.open, easing: EASE_OPEN, fill: 'forwards' }));
-    if (spread) anims.push(book.animate([{ transform: 'translateX(-25%)' }, { transform: 'translateX(0)' }], { duration: DUR.open, easing: EASE_OPEN, fill: 'forwards' }));
-    anims.push(book.animate([{ scale: '1' }, { scale: '1.025', offset: .45 }, { scale: '1' }], { duration: DUR.open, easing: 'ease-in-out' }));
-    // The outside of the cover darkens as it turns away from the light.
-    anims.push($('.cover-front').animate([{ filter: 'brightness(1)' }, { filter: 'brightness(.62)', offset: .5 }, { filter: 'brightness(.62)' }], { duration: DUR.open, easing: EASE_OPEN }));
+    anims = animateCover(0, -180, DUR.open);
     if (state.mode === 'spread') revealPage(pages[1], 380, DUR.open - 60);
     else revealPage(pages[0], 420, DUR.open - 60);
     anims[0].onfinish = done;
@@ -361,14 +405,25 @@
     clearAll();
     if (state.mode === 'spread') { putPage(coverBackPage, 0); putPage(slotR, 1); } else putPage(slotR, 0);
     book.setAttribute('data-state', 'closing');
-    var spreadC = state.mode === 'spread';
-    anims.push(cover.animate(coverFrames(-180, 0, !spreadC), { duration: DUR.close, easing: EASE_OPEN, fill: 'forwards' }));
-    if (spreadC) anims.push(book.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-25%)' }], { duration: DUR.close, easing: EASE_OPEN, fill: 'forwards' }));
-    anims.push(book.animate([{ scale: '1' }, { scale: '1.025', offset: .55 }, { scale: '1' }], { duration: DUR.close, easing: 'ease-in-out' }));
-    anims.push($('.cover-front').animate([{ filter: 'brightness(.62)' }, { filter: 'brightness(.62)', offset: .5 }, { filter: 'brightness(1)' }], { duration: DUR.close, easing: EASE_OPEN }));
+    anims = animateCover(-180, 0, DUR.close);
     anims[0].onfinish = finish;
   }
   closeBtn.addEventListener('click', closeBook);
+
+  /** Swings the cover between `from` and `to` degrees; returns the animations (cover first). */
+  function animateCover(from, to, dur) {
+    var spread = state.mode === 'spread';
+    var opening = to < from;
+    var opts = { duration: dur, easing: 'linear', fill: 'forwards' };
+    var list = [cover.animate(coverFrames(from, to, !spread), opts)];
+    if (spread) list.push(book.animate(opening ? bookSlideFrames(-25, 0) : bookSlideFrames(0, -25), opts));
+    // Outside of the cover is visible until 90°, then the inside takes over.
+    var frontFace = $('.cover-front'), backFace = $('.cover-back'), coverShade = $('.cover-shade');
+    list.push(frontFace.animate(faceFrames(opening), { duration: dur, easing: 'linear' }));
+    list.push(backFace.animate(faceFrames(!opening), { duration: dur, easing: 'linear' }));
+    if (coverShade) list.push(coverShade.animate(shadeFrames(from, to, 'front'), { duration: dur, easing: 'linear' }));
+    return list;
+  }
 
   /* ---------- balik halaman ---------- */
   function goTo(target, opts) {
@@ -400,51 +455,46 @@
     ribbon.className = 'ribbon';
     if (reduce()) { finish(); return true; }
 
-    var kf;
+    // Angles: forward turns swing the page from 0° to -180° over the spine; turning back
+    // in a spread swings the left page from 0° to +180°; on phones turning back brings the
+    // previous page in from -180° to 0°.
+    var angFrom = 0, angTo = -180, persp = 2800, fadeOut = false, fadeIn = false;
     if (state.mode === 'spread') {
       if (dir > 0) {
         leafF.className = 'leaf-face leaf-front face-right'; leafB.className = 'leaf-face leaf-back face-left';
         putPage(leafF, from + 1); putPage(leafB, to); putPage(slotR, to + 1 <= LAST ? to + 1 : null);
         leaf.className = 'leaf is-turning dir-fwd'; cast.className = 'cast on-right';
-        kf = turnFrames(2800, -1);
       } else {
         leafF.className = 'leaf-face leaf-front face-left'; leafB.className = 'leaf-face leaf-back face-right';
         putPage(leafF, from); putPage(leafB, to + 1 <= LAST ? to + 1 : null); putPage(slotL, to);
         leaf.className = 'leaf is-turning dir-back'; cast.className = 'cast on-left';
-        kf = turnFrames(2800, 1);
+        angTo = 180;
       }
     } else {
+      persp = 2400;
       leafF.className = 'leaf-face leaf-front face-right'; leafB.className = 'leaf-face leaf-back';
       clearBox(leafB);
       if (dir > 0) {
         putPage(leafF, from); putPage(slotR, to);
-        kf = turnFrames(2400, -1, true, false);
+        fadeOut = true;
       } else {
         putPage(leafF, to);
-        kf = turnFrames(2400, -1, true, false).reverse().map(function (fr, i, arr) {
-          var copy = {}; Object.keys(fr).forEach(function (k) { copy[k] = fr[k]; });
-          if (copy.offset != null) copy.offset = 1 - copy.offset;
-          return copy;
-        });
+        angFrom = -180; angTo = 0; fadeIn = true;
       }
       leaf.className = 'leaf is-turning'; cast.className = 'cast';
     }
 
-    var a = leaf.animate(kf, { duration: dur, easing: EASE_FLIP });
-    // Light and shadow follow the page: the front darkens as it tilts away,
-    // the back starts in shadow and brightens as it lands.
-    var front = $('.leaf-front .shade', leaf), back = $('.leaf-back .shade', leaf);
-    if (front) front.animate([{ opacity: 0 }, { opacity: .55, offset: .5 }, { opacity: .55 }], { duration: dur, easing: EASE_FLIP });
-    if (back) back.animate([{ opacity: .6 }, { opacity: .6, offset: .5 }, { opacity: 0 }], { duration: dur, easing: EASE_FLIP });
-    $$('.sheen', leaf).forEach(function (s) {
-      s.animate([{ opacity: 0, backgroundPosition: '110% 0' }, { opacity: 1, offset: .4 }, { opacity: 0, backgroundPosition: '-10% 0' }], { duration: dur, easing: EASE_FLIP });
-    });
-    cast.animate([
-      { opacity: 0, transform: 'scaleX(1)' },
-      { opacity: .85, transform: 'scaleX(.75)', offset: .3 },
-      { opacity: 0, transform: 'scaleX(0)', offset: .55 },
-      { opacity: 0, transform: 'scaleX(0)' }
-    ], { duration: dur, easing: EASE_FLIP });
+    var lin = { duration: dur, easing: 'linear' };
+    var frontFirst = Math.abs(angFrom) < 90;
+    var a = leaf.animate(turnFrames(persp, angFrom, angTo, fadeOut, fadeIn), lin);
+    leafF.animate(faceFrames(frontFirst), lin);
+    leafB.animate(faceFrames(!frontFirst), lin);
+    // Light and shadow follow the page angle exactly.
+    var front = $('.shade', leafF), back = $('.shade', leafB);
+    if (front) front.animate(shadeFrames(angFrom, angTo, 'front'), lin);
+    if (back) back.animate(shadeFrames(angFrom, angTo, 'back'), lin);
+    $$('.sheen', leaf).forEach(function (s) { s.animate(sheenFrames(), lin); });
+    if (frontFirst) cast.animate(castFrames(), lin);
     var targets = state.mode === 'spread' ? [to, to + 1] : [to];
     targets.forEach(function (i, n) { if (pages[i]) revealPage(pages[i], state.mode === 'spread' && ((dir > 0) === (n === 0)) ? 300 : 140, dur - 60); });
     window.setTimeout(function () { layoutTabs(to, true); }, dur * .32);
