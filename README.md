@@ -45,7 +45,7 @@ Semua teks, foto, dan label ada di `src/data/storyContent.js`. Halaman dipecah o
 - **Bab:** tiap bab di `chapters` berisi daftar `blocks` (`p`, `chat`, `notif`, `list`, `fold`, `photo`, `envelope`, `quote`, `herbarium`).
   - `photo` dengan `ratio` (lebar / tinggi) tampil utuh tanpa terpotong.
   - `fold` bisa punya `pair` (dua foto sejajar; foto kanan diberi animasi air mata Mona Lisa) dan `museumButtonLabel` (tombol masuk pameran).
-- **Prologue:** `map.recipientPhoto` dan `map.authorPhoto` adalah dua foto bulat di ujung jalur peta.
+- **Prologue:** `map.originRecipient` dan `map.originAuthor` adalah tulisan di dua ujung jalur peta.
 - **Chapter VI:** `note.lines` berisi tulisan di kertas "waiting to be written".
 - **Pameran:** `museum.works` berisi daftar foto beserta judul dan medium di plakatnya.
 

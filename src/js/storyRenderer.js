@@ -524,13 +524,10 @@
     var m = ch.map || {};
     var mapDiv = el('div', { className: 'map', role: 'img', 'aria-label': trimText(m.ariaLabel || 'Peta coretan') });
     mapDiv.appendChild(svg(ICONS.mapSvg));
-    [['pop-a', m.recipientPhoto], ['pop-b', m.authorPhoto]].forEach(function (pair) {
-      var ph = pair[1];
-      if (!ph || !hasText(ph.src)) return;
+    [['pop-a', m.originRecipient], ['pop-b', m.originAuthor]].forEach(function (pair) {
+      if (!hasText(pair[1])) return;
       mapDiv.appendChild(el('span', { className: 'map-pop ' + pair[0] }, [
-        el('span', { className: 'map-pop-bob' }, [
-          el('img', { src: trimText(ph.src), alt: '', decoding: 'async' })
-        ])
+        richEl('span', { className: 'map-pop-bob' }, pair[1], book)
       ]));
     });
     if (hasText(m.meetingPlace)) mapDiv.appendChild(richEl('span', { className: 'map-label l3' }, m.meetingPlace, book));

@@ -236,7 +236,7 @@
     $$('.draw', p).forEach(function (path) {
       path.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 1300, delay: startDelay + 260, easing: 'cubic-bezier(.4,.1,.2,1)', fill: 'backwards' });
     });
-    // Foto bulat di peta Prologue: muncul pelan-pelan setelah jalurnya tergambar, sedikit memantul.
+    // Tulisan "kamu" / "aku" di peta Prologue: muncul pelan-pelan setelah jalurnya tergambar, sedikit memantul.
     $$('.map-pop', p).forEach(function (pop, i) {
       pop.animate([
         { opacity: 0, transform: 'translate(-50%, -50%) scale(0) rotate(-24deg)' },

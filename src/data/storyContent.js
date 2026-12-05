@@ -105,10 +105,10 @@ window.STORY_CONTENT = {
       runningHead: 'Prologue',
       dateNote: '11 Juli 2026',
       map: {
-        ariaLabel: 'Peta coretan: dua jalur putus-putus dari foto kamu dan foto aku bertemu di Kopken PCI',
-        // Dua foto bulat di ujung jalur, muncul pelan-pelan setelah jalurnya tergambar
-        recipientPhoto: { src: 'assets/story/agni-bubble.jpg', alt: 'Foto Agni' },
-        authorPhoto: { src: 'assets/story/fitra-bubble.jpg', alt: 'Foto Alfitra' },
+        ariaLabel: 'Peta coretan: dua jalur putus-putus dari kamu dan aku bertemu di Kopken PCI',
+        // Tulisan di ujung jalur, muncul pelan-pelan setelah jalurnya tergambar
+        originRecipient: 'kamu',
+        originAuthor: 'aku',
         meetingPlace: 'Kopken PCI'
       },
       blocks: [
