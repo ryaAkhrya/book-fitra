@@ -34,7 +34,7 @@ window.STORY_CONTENT = {
     // Baris baru (\n) di judul sampul ditampilkan sebagai pindah baris
     title: 'Dear\nNini',
     recipientName: 'Agni',
-    authorName: 'Alfitra N.M',
+    authorName: 'Alfitra',
     openButtonLabel: 'Buka bukunya',
     coverHelpText: '',
     coverLabelKeys: {
@@ -118,7 +118,7 @@ window.STORY_CONTENT = {
         { type: 'p', text: `Nggak lama kemudian, Legi tiba-tiba chat buat minta maaf karena udah lama nggak main sama aku. Padahal aku juga nggak ada masalah soal itu, karena ya itu hak dia juga. Tapi di tengah percakapan itu, aku malah cuma kepikiran satu hal dan langsung jawab,` },
         { type: 'chat', text: `"Itu temen lu cantik juga ya, Leg..."` },
         { type: 'p', text: `Pada akhirnya, semuanya kembali kayak biasa aja. Sampai akhirnya, di suatu malam muncul notifikasi di layar ponselku.` },
-        { type: 'notif', text: `nur.agni was following you.` },
+        { type: 'notif', text: `nuragni._ was following you.` },
         { type: 'p', text: `Nama yang rasanya nggak asing. Nggak lama kemudian Legi ikut ngasih tahu kalau ada yang follow tuh. Padahal aku juga udah lebih dulu lihat notifikasinya. Barangkali ini yang disebut rezeki anak soleh.` },
         { type: 'p', text: `Meski aku tahu akhirnya mungkin kita cuma bakal follow-follow-an, tapi siapa juga yang nggak akan punya sedikit keberanian lebih setelah melihat foto cewek cantik di samping sebuah mobil antik di salah satu highlight Instagram-nya?` },
         { type: 'p', text: `Dan begitulah, dari sebuah tempat yang awalnya bahkan nggak ingin kudatangi, sebuah pertemuan singkat, sampai notifikasi sederhana di malam hari. Tanpa pernah benar-benar direncanakan, ternyata ada cerita yang mulai berjalan.` }
