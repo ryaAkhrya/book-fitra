@@ -56,7 +56,7 @@ window.STORY_CONTENT = {
 
   endpaper: {
     chapterName: 'Sampul dalam',
-    dotColor: '#2B4AA8',
+    dotColor: '#5BA632',
     ownerPrefix: 'buku ini milik',
     authorPrefix: 'ditulis oleh',
     date: 'Desember, 2026'
@@ -64,11 +64,11 @@ window.STORY_CONTENT = {
 
   toc: {
     chapterName: 'Daftar isi',
-    dotColor: '#FFFDF7',
+    dotColor: '#FFF3D4',
     tabLabel: 'Daftar isi',
     tabShort: 'Isi',
     tabMini: 'Isi',
-    tabColor: '#FFFDF7',
+    tabColor: '#FFF3D4',
     note: '',
     title: 'Daftar isi',
     closeBookLabel: 'Tutup buku'
@@ -83,7 +83,7 @@ window.STORY_CONTENT = {
       tabLabel: 'Dear Nini',
       tabShort: 'Dear',
       tabMini: '✉',
-      color: '#F7C9BC',
+      color: '#F4B4B8',
       title: 'DEAR NINI',
       blocks: [
         { type: 'p', text: `Meminta orang yang jago nulis kayak aku buat bikin satu paragraf khusus untuk muji kecantikan kamu rasanya terlalu remeh. Jadi, sekalian aja aku bikin sebuah buku.` },
@@ -99,7 +99,7 @@ window.STORY_CONTENT = {
       tabLabel: 'Prologue',
       tabShort: 'Prologue',
       tabMini: 'P',
-      color: '#F4CF57',
+      color: '#F5C531',
       heading: 'Prologue',
       title: `Every story has its own beginning.`,
       runningHead: 'Prologue',
@@ -133,7 +133,7 @@ window.STORY_CONTENT = {
       tabLabel: 'Chapter I: Once Upon a Time',
       tabShort: 'Ch. I',
       tabMini: 'I',
-      color: '#F3A98F',
+      color: '#F09D67',
       heading: 'Chapter I',
       sticker: 'icecream',
       title: 'Once Upon a Time',
@@ -155,7 +155,7 @@ window.STORY_CONTENT = {
       tabLabel: 'Chapter II: Little Things About You',
       tabShort: 'Ch. II',
       tabMini: 'II',
-      color: '#B5D0F0',
+      color: '#8CCDF5',
       heading: 'Chapter II',
       sticker: 'cheese',
       title: 'Little Things About You',
@@ -196,7 +196,7 @@ window.STORY_CONTENT = {
       tabLabel: 'Chapter III: Our Little Memories',
       tabShort: 'Ch. III',
       tabMini: 'III',
-      color: '#93A8EA',
+      color: '#92D678',
       heading: 'Chapter III',
       sticker: 'ramen',
       title: 'Our Little Memories',
@@ -263,8 +263,8 @@ window.STORY_CONTENT = {
       tabLabel: 'Chapter IV: I Hope You Know',
       tabShort: 'Ch. IV',
       tabMini: 'IV',
-      color: '#5F7BD6',
-      tabInk: '#FFF6E6',
+      color: '#B894E6',
+      tabInk: '#3E1D0C',
       heading: 'Chapter IV',
       sticker: 'heart',
       title: 'I Hope You Know',
@@ -274,7 +274,7 @@ window.STORY_CONTENT = {
         { type: 'p', text: `Tapi aku nggak pernah takut akan hal itu. Aku tahu semua orang pasti punya kekurangan, begitu juga aku. Bahkan kalau kamu ceritain semua hal buruk tentang diri kamu, aku tetap pengen jadi orang yang menerima kamu. Bukan karena aku nganggep kamu sempurna, tapi karena menurut aku kamu nggak harus jadi sempurna buat bisa dicintai.` },
         { type: 'p', text: `Aku juga pengen jadi orang yang bisa bikin kamu jatuh cinta tanpa harus terus-terusan mempertanyakan apa yang kurang dari diri kamu. Aku pengen kamu bisa jadi diri sendiri tanpa harus takut kalau kekurangan kamu bakal bikin aku berubah pikiran. Aku mau kamu tahu kalau kamu nggak perlu selalu punya alasan buat merasa pantas dicintai.` },
         { type: 'p', text: `Tapi kalau pada akhirnya ternyata aku memang bukan orang yang kamu inginkan, aku bakal berusaha mengerti. Jangan pernah merasa bersalah atau berutang budi atas semua yang aku lakuin selama ini. Karena selama ada kamu, tanpa sadar ada banyak hal baik yang ikut datang ke hidup aku.` },
-        { type: 'p', text: `Kamu bikin aku punya semangat baru, kamu ngasih warna lain di hidup aku. Kamu benar-benar mengubah banyak hal dalam hidup pria ini.` },
+        { type: 'p', text: `Kamu bikin aku punya semangat baru, kamu ngasih warna lain di hidup aku. Kamu benar-benar mengubah banyak hal di hidup aku.` },
         {
           type: 'quote',
           text: `Every place that I go, every rose that I touch, it's always you.`
@@ -295,8 +295,8 @@ window.STORY_CONTENT = {
       tabLabel: 'Chapter V: Someday, Somewhere',
       tabShort: 'Ch. V',
       tabMini: 'V',
-      color: '#2B4AA8',
-      tabInk: '#FFF6E6',
+      color: '#2F7D6B',
+      tabInk: '#FFF3D4',
       heading: 'Chapter V',
       sticker: 'plane',
       title: 'Someday, Somewhere',
@@ -317,8 +317,8 @@ window.STORY_CONTENT = {
       heading: 'Chapter VI',
       sticker: 'pencil',
       title: 'The Next Chapter',
-      color: '#E0533A',
-      tabInk: '#FFF6E6',
+      color: '#C84B28',
+      tabInk: '#FFF3D4',
       // Kertas di halaman setelah judul Chapter VI
       note: {
         lines: ['This chapter is waiting to be written.', "Ask the author what's next."],

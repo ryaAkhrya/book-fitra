@@ -38,60 +38,145 @@
 
   var ICONS = {
     endpaperWave:
-      '<svg viewBox="0 0 120 18" aria-hidden="true" focusable="false"><path d="M4 9c14-8 22 8 36 0s22-8 36 0 22 8 40 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+      '<svg viewBox="0 0 36 6" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' +
+      '<rect x="1" y="2" width="4" height="2" fill="currentColor"/><rect x="7" y="1" width="4" height="2" fill="currentColor"/>' +
+      '<rect x="13" y="2" width="2" height="2" fill="currentColor"/><rect x="16" y="0" width="4" height="6" fill="#F5C531"/>' +
+      '<rect x="17" y="1" width="2" height="4" fill="#FFF7C2"/><rect x="21" y="2" width="2" height="2" fill="currentColor"/>' +
+      '<rect x="25" y="1" width="4" height="2" fill="currentColor"/><rect x="31" y="2" width="4" height="2" fill="currentColor"/></svg>',
     tocStar:
-      '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10 1.5l2.3 5.6 6 .4-4.6 3.9 1.5 5.9L10 14.1l-5.2 3.2 1.5-5.9-4.6-3.9 6-.4z" fill="currentColor"/></svg>',
+      '<svg viewBox="0 0 9 9" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' +
+      '<rect x="4" y="0" width="1" height="9" fill="currentColor"/><rect x="0" y="4" width="9" height="1" fill="currentColor"/>' +
+      '<rect x="2" y="2" width="5" height="5" fill="currentColor"/><rect x="3" y="1" width="3" height="7" fill="currentColor"/>' +
+      '<rect x="1" y="3" width="7" height="3" fill="currentColor"/></svg>',
     mapSvg:
       '<svg viewBox="0 0 300 220" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">' +
       '<defs>' +
-      '<mask id="mask-route-a"><path class="draw" pathLength="1" d="M46 178C74 158 80 192 108 166s38-40 46-56" stroke="#fff" stroke-width="8" fill="none"/></mask>' +
-      '<mask id="mask-route-b"><path class="draw" pathLength="1" d="M254 44c-20 22-46 6-60 32s-24 24-40 34" stroke="#fff" stroke-width="8" fill="none"/></mask>' +
+      '<mask id="mask-route-a"><path class="draw" pathLength="1" d="M46 178C74 158 80 192 108 166s38-40 46-56" stroke="#fff" stroke-width="10" fill="none"/></mask>' +
+      '<mask id="mask-route-b"><path class="draw" pathLength="1" d="M254 44c-20 22-46 6-60 32s-24 24-40 34" stroke="#fff" stroke-width="10" fill="none"/></mask>' +
       '</defs>' +
-      '<path d="M46 178C74 158 80 192 108 166s38-40 46-56" stroke="#1F2347" stroke-width="2.6" stroke-dasharray="6 7" stroke-linecap="round" fill="none" mask="url(#mask-route-a)"/>' +
-      '<path d="M254 44c-20 22-46 6-60 32s-24 24-40 34" stroke="#1F2347" stroke-width="2.6" stroke-dasharray="6 7" stroke-linecap="round" fill="none" mask="url(#mask-route-b)"/>' +
-      '<path d="M154 94l5.2 10.6 11.7 1.7-8.5 8.2 2 11.6-10.4-5.5-10.4 5.5 2-11.6-8.5-8.2 11.7-1.7z" fill="#E0533A" stroke="#1F2347" stroke-width="1.5" stroke-linejoin="round"/>' +
-      '</svg>',
-    asideArrow:
-      '<svg viewBox="0 0 40 24" aria-hidden="true" focusable="false"><path d="M36 18C28 6 16 4 6 10m0 0 6-5m-6 5 7 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    sparkBullet:
-      '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 2c1.4 3.6 3.6 6.4 8 8-4.4 1.6-6.6 4.4-8 8-1.4-3.6-3.6-6.4-8-8 4.4-1.6 6.6-4.4 8-8z" fill="currentColor"/></svg>',
-    herbFlower:
-      '<svg viewBox="0 0 120 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">' +
-      '<path d="M60 196c-4-40-2-80 2-120" stroke="#2C7457" stroke-width="4" fill="none" stroke-linecap="round"/>' +
-      '<ellipse cx="44" cy="140" rx="17" ry="7" transform="rotate(-35 44 140)" fill="#5E9E7E"/>' +
-      '<ellipse cx="76" cy="120" rx="16" ry="6.5" transform="rotate(32 76 120)" fill="#2C7457"/>' +
-      '<g transform="translate(62 56)">' +
-      '<ellipse cx="0" cy="-24" rx="13" ry="22" fill="#E0533A"/><ellipse cx="0" cy="-24" rx="13" ry="22" transform="rotate(72)" fill="#F3A98F"/>' +
-      '<ellipse cx="0" cy="-24" rx="13" ry="22" transform="rotate(144)" fill="#E0533A"/><ellipse cx="0" cy="-24" rx="13" ry="22" transform="rotate(216)" fill="#F3A98F"/>' +
-      '<ellipse cx="0" cy="-24" rx="13" ry="22" transform="rotate(288)" fill="#E0533A"/>' +
-      '<circle r="11" fill="#F4CF57"/><circle r="5" fill="#C9A23B"/>' +
+      '<path d="M46 178C74 158 80 192 108 166s38-40 46-56" stroke="#3E1D0C" stroke-width="4" stroke-dasharray="6 6" stroke-linecap="square" fill="none" mask="url(#mask-route-a)"/>' +
+      '<path d="M254 44c-20 22-46 6-60 32s-24 24-40 34" stroke="#3E1D0C" stroke-width="4" stroke-dasharray="6 6" stroke-linecap="square" fill="none" mask="url(#mask-route-b)"/>' +
+      '<g shape-rendering="crispEdges">' +
+      '<rect x="150" y="92" width="8" height="36" fill="#3E1D0C"/><rect x="136" y="106" width="36" height="8" fill="#3E1D0C"/>' +
+      '<rect x="142" y="100" width="24" height="20" fill="#3E1D0C"/>' +
+      '<rect x="152" y="95" width="4" height="30" fill="#E0533A"/><rect x="139" y="108" width="30" height="4" fill="#E0533A"/>' +
+      '<rect x="145" y="103" width="18" height="14" fill="#E0533A"/><rect x="149" y="106" width="10" height="8" fill="#F5C531"/>' +
+      '<rect x="151" y="107" width="4" height="4" fill="#FFF7C2"/>' +
       '</g></svg>',
+    asideArrow:
+      '<svg viewBox="0 0 16 10" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' +
+      '<rect x="12" y="7" width="3" height="2" fill="currentColor"/><rect x="9" y="5" width="4" height="2" fill="currentColor"/>' +
+      '<rect x="4" y="3" width="6" height="2" fill="currentColor"/><rect x="1" y="4" width="4" height="2" fill="currentColor"/>' +
+      '<rect x="3" y="1" width="2" height="2" fill="currentColor"/><rect x="3" y="6" width="2" height="2" fill="currentColor"/></svg>',
+    sparkBullet:
+      '<svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' +
+      '<rect x="3" y="0" width="2" height="8" fill="currentColor"/><rect x="0" y="3" width="8" height="2" fill="currentColor"/>' +
+      '<rect x="2" y="2" width="4" height="4" fill="#F5C531"/></svg>',
+    herbFlower:
+      '<svg viewBox="0 0 16 26" shape-rendering="crispEdges" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">' +
+      '<rect x="7" y="11" width="2" height="14" fill="#3E1D0C"/><rect x="7" y="12" width="2" height="13" fill="#469632"/>' +
+      '<rect x="3" y="16" width="4" height="3" fill="#3E1D0C"/><rect x="4" y="17" width="3" height="1" fill="#6EC248"/>' +
+      '<rect x="9" y="14" width="4" height="3" fill="#3E1D0C"/><rect x="9" y="15" width="3" height="1" fill="#469632"/>' +
+      '<rect x="5" y="1" width="6" height="11" fill="#3E1D0C"/><rect x="2" y="4" width="12" height="5" fill="#3E1D0C"/>' +
+      '<rect x="6" y="2" width="4" height="9" fill="#E84B35"/><rect x="3" y="5" width="10" height="3" fill="#E84B35"/>' +
+      '<rect x="5" y="3" width="6" height="7" fill="#F4896B"/>' +
+      '<rect x="6" y="5" width="4" height="3" fill="#F5C531"/><rect x="7" y="5" width="2" height="1" fill="#FFF7C2"/></svg>',
     pauseWave:
-      '<svg viewBox="0 0 90 40" aria-hidden="true" focusable="false"><path d="M4 22c10 0 12-12 22-12s10 20 20 20 10-18 20-18 10 10 20 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+      '<svg viewBox="0 0 36 10" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' +
+      '<rect x="1" y="4" width="5" height="2" fill="currentColor"/><rect x="6" y="2" width="5" height="2" fill="currentColor"/>' +
+      '<rect x="11" y="4" width="5" height="2" fill="currentColor"/><rect x="16" y="6" width="5" height="2" fill="currentColor"/>' +
+      '<rect x="21" y="4" width="5" height="2" fill="currentColor"/><rect x="26" y="2" width="5" height="2" fill="currentColor"/>' +
+      '<rect x="31" y="4" width="4" height="2" fill="currentColor"/></svg>',
     followUser:
-      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 19.5c.8-3.4 3.4-5.2 6.5-5.2s5.7 1.8 6.5 5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19 7v6M16 10h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+      '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' +
+      '<rect x="3" y="1" width="4" height="4" fill="currentColor"/><rect x="1" y="6" width="8" height="4" fill="currentColor"/>' +
+      '<rect x="9" y="2" width="1" height="4" fill="currentColor"/><rect x="8" y="3" width="3" height="2" fill="currentColor"/></svg>',
     flourish:
-      '<svg viewBox="0 0 120 40" aria-hidden="true" focusable="false"><path d="M8 20c18-14 30 12 52 0s34-14 52 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="60" cy="20" r="3.5" fill="currentColor"/></svg>',
+      '<svg viewBox="0 0 36 10" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' +
+      '<rect x="2" y="4" width="10" height="2" fill="currentColor"/><rect x="16" y="2" width="4" height="6" fill="#F5C531"/>' +
+      '<rect x="15" y="3" width="6" height="4" fill="#F5C531"/><rect x="17" y="4" width="2" height="2" fill="#FFF7C2"/>' +
+      '<rect x="24" y="4" width="10" height="2" fill="currentColor"/></svg>',
     audioNote:
-      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="16" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
+      '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' +
+      '<rect x="4" y="2" width="6" height="2" fill="currentColor"/><rect x="4" y="4" width="2" height="6" fill="currentColor"/>' +
+      '<rect x="9" y="3" width="2" height="6" fill="currentColor"/><rect x="2" y="8" width="4" height="3" fill="currentColor"/>' +
+      '<rect x="7" y="7" width="4" height="3" fill="currentColor"/></svg>'
   };
 
-  /* Stiker kecil per bab, dipilih lewat `sticker` di data bab. */
+  /* Stiker pixel-art bergaya Stardew Valley per bab. */
   var STICKERS = {
     icecream:
-      '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M33 50 50 95 67 50z" fill="#F4CF57" stroke="#1F2347" stroke-width="3" stroke-linejoin="round"/><path d="M41 58l17 13M44 72l10 8M59 58 42 71M56 72l-10 8" stroke="#B8892A" stroke-width="2" stroke-linecap="round"/><circle cx="40" cy="44" r="13" fill="#F7C9BC" stroke="#1F2347" stroke-width="3"/><circle cx="60" cy="44" r="13" fill="#FFFDF7" stroke="#1F2347" stroke-width="3"/><circle cx="50" cy="30" r="14" fill="#F3A98F" stroke="#1F2347" stroke-width="3"/><path d="M44 29c1.5 1.6 3.5 1.6 5 0M52 29c1.5 1.6 3.5 1.6 5 0" stroke="#1F2347" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="42" cy="34" rx="3" ry="1.8" fill="#E0533A" opacity=".5"/><ellipse cx="59" cy="34" rx="3" ry="1.8" fill="#E0533A" opacity=".5"/><circle cx="55" cy="13" r="5" fill="#E0533A" stroke="#1F2347" stroke-width="2.5"/><path d="M56 8c2-4 6-5 9-4" fill="none" stroke="#1F2347" stroke-width="2.5" stroke-linecap="round"/></svg>',
+      '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' +
+      '<rect x="7" y="0" width="2" height="2" fill="#3E1D0C"/><rect x="7" y="1" width="2" height="2" fill="#E84B35"/>' +
+      '<rect x="5" y="2" width="6" height="2" fill="#3E1D0C"/><rect x="3" y="4" width="10" height="5" fill="#3E1D0C"/>' +
+      '<rect x="6" y="3" width="4" height="2" fill="#F4A0B0"/><rect x="4" y="5" width="8" height="3" fill="#FFF3D4"/>' +
+      '<rect x="5" y="4" width="6" height="2" fill="#F4A0B0"/><rect x="6" y="5" width="1" height="1" fill="#3E1D0C"/>' +
+      '<rect x="9" y="5" width="1" height="1" fill="#3E1D0C"/>' +
+      '<rect x="4" y="9" width="8" height="2" fill="#3E1D0C"/><rect x="5" y="11" width="6" height="2" fill="#3E1D0C"/>' +
+      '<rect x="6" y="13" width="4" height="2" fill="#3E1D0C"/><rect x="7" y="15" width="2" height="1" fill="#3E1D0C"/>' +
+      '<rect x="5" y="9" width="6" height="2" fill="#E89D42"/><rect x="6" y="11" width="4" height="2" fill="#D4842A"/>' +
+      '<rect x="7" y="13" width="2" height="2" fill="#C47422"/></svg>',
     cheese:
-      '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M12 56 76 26l14 30z" fill="#FBE7A1" stroke="#1F2347" stroke-width="3" stroke-linejoin="round"/><path d="M12 56h78v28H12z" fill="#F4CF57" stroke="#1F2347" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="74" r="4.5" fill="#D9AE3C"/><circle cx="78" cy="68" r="5" fill="#D9AE3C"/><circle cx="66" cy="45" r="3.5" fill="#E9C463"/><circle cx="48" cy="46" r="2.5" fill="#E9C463"/><circle cx="43" cy="68" r="2.6" fill="#1F2347"/><circle cx="57" cy="68" r="2.6" fill="#1F2347"/><path d="M46 74c2.2 2.4 5.8 2.4 8 0" stroke="#1F2347" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="38" cy="74" rx="3" ry="1.8" fill="#E0533A" opacity=".45"/><ellipse cx="62" cy="74" rx="3" ry="1.8" fill="#E0533A" opacity=".45"/></svg>',
+      '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' +
+      '<rect x="7" y="2" width="5" height="2" fill="#3E1D0C"/><rect x="4" y="4" width="10" height="2" fill="#3E1D0C"/>' +
+      '<rect x="1" y="6" width="14" height="8" fill="#3E1D0C"/>' +
+      '<rect x="7" y="3" width="4" height="2" fill="#FFE680"/><rect x="4" y="5" width="9" height="2" fill="#FFE680"/>' +
+      '<rect x="2" y="7" width="12" height="6" fill="#F5C531"/>' +
+      '<rect x="4" y="9" width="2" height="2" fill="#D4941A"/><rect x="10" y="8" width="2" height="2" fill="#D4941A"/>' +
+      '<rect x="8" y="11" width="2" height="1" fill="#D4941A"/>' +
+      '<rect x="6" y="9" width="1" height="1" fill="#3E1D0C"/><rect x="9" y="9" width="1" height="1" fill="#3E1D0C"/></svg>',
     ramen:
-      '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M58 42 86 10M65 44l27-30" stroke="#B8892A" stroke-width="4.5" stroke-linecap="round"/><path d="M28 34c-4-6 4-8 0-14M42 31c-4-6 4-8 0-14" stroke="#1F2347" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".45"/><path d="M12 50h76c0 21-17 36-38 36S12 71 12 50z" fill="#2B4AA8" stroke="#1F2347" stroke-width="3" stroke-linejoin="round"/><path d="M22 62h56" stroke="#FFFDF7" stroke-width="3" stroke-dasharray="3 6" stroke-linecap="round"/><ellipse cx="50" cy="50" rx="38" ry="8" fill="#FBE7A1" stroke="#1F2347" stroke-width="3"/><ellipse cx="36" cy="47" rx="9" ry="5.5" fill="#FFFDF7" stroke="#1F2347" stroke-width="2"/><circle cx="36" cy="47" r="3.2" fill="#F4CF57"/><circle cx="60" cy="47" r="6" fill="#FFFDF7" stroke="#1F2347" stroke-width="2"/><path d="M57 47c0-2.4 3.4-3 4.2-.8.8 2-1 3.8-2.8 3" stroke="#E0533A" stroke-width="1.8" fill="none"/></svg>',
+      '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' +
+      '<rect x="10" y="1" width="4" height="2" fill="#8B491A"/><rect x="8" y="3" width="4" height="2" fill="#8B491A"/>' +
+      '<rect x="4" y="2" width="1" height="3" fill="#FFF3D4"/><rect x="7" y="1" width="1" height="3" fill="#FFF3D4"/>' +
+      '<rect x="1" y="6" width="14" height="4" fill="#3E1D0C"/><rect x="2" y="10" width="12" height="3" fill="#3E1D0C"/>' +
+      '<rect x="4" y="13" width="8" height="2" fill="#3E1D0C"/>' +
+      '<rect x="2" y="7" width="12" height="2" fill="#F5D376"/><rect x="4" y="6" width="3" height="2" fill="#FFFDF7"/>' +
+      '<rect x="5" y="7" width="1" height="1" fill="#E84B35"/>' +
+      '<rect x="2" y="9" width="12" height="2" fill="#C84B28"/><rect x="3" y="11" width="10" height="2" fill="#9E341C"/>' +
+      '<rect x="5" y="13" width="6" height="1" fill="#7D2412"/><rect x="4" y="10" width="8" height="1" fill="#F5C531"/></svg>',
     heart:
-      '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M50 88S12 65 12 38c0-12 9-21 21-21 7.5 0 13 4 17 10 4-6 9.5-10 17-10 12 0 21 9 21 21 0 27-38 50-38 50z" fill="#E0533A" stroke="#1F2347" stroke-width="3" stroke-linejoin="round"/><path d="M27 35c2-6 7-9 12-8" stroke="#FFFDF7" stroke-width="4" fill="none" stroke-linecap="round" opacity=".75"/><path d="M8 14l5 5M92 14l-5 5M50 4v7" stroke="#1F2347" stroke-width="2.6" stroke-linecap="round"/></svg>',
+      '<svg viewBox="0 0 13 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' +
+      '<rect x="2" y="0" width="3" height="1" fill="#3E1D0C"/><rect x="8" y="0" width="3" height="1" fill="#3E1D0C"/>' +
+      '<rect x="1" y="1" width="1" height="1" fill="#3E1D0C"/><rect x="5" y="1" width="1" height="1" fill="#3E1D0C"/>' +
+      '<rect x="7" y="1" width="1" height="1" fill="#3E1D0C"/><rect x="11" y="1" width="1" height="1" fill="#3E1D0C"/>' +
+      '<rect x="0" y="2" width="1" height="4" fill="#3E1D0C"/><rect x="6" y="2" width="1" height="1" fill="#3E1D0C"/>' +
+      '<rect x="12" y="2" width="1" height="4" fill="#3E1D0C"/><rect x="1" y="6" width="1" height="1" fill="#3E1D0C"/>' +
+      '<rect x="11" y="6" width="1" height="1" fill="#3E1D0C"/><rect x="2" y="7" width="1" height="1" fill="#3E1D0C"/>' +
+      '<rect x="10" y="7" width="1" height="1" fill="#3E1D0C"/><rect x="3" y="8" width="1" height="1" fill="#3E1D0C"/>' +
+      '<rect x="9" y="8" width="1" height="1" fill="#3E1D0C"/><rect x="4" y="9" width="1" height="1" fill="#3E1D0C"/>' +
+      '<rect x="8" y="9" width="1" height="1" fill="#3E1D0C"/><rect x="5" y="10" width="3" height="1" fill="#3E1D0C"/>' +
+      '<rect x="6" y="11" width="1" height="1" fill="#3E1D0C"/>' +
+      '<rect x="2" y="1" width="3" height="1" fill="#E84B35"/><rect x="8" y="1" width="3" height="1" fill="#E84B35"/>' +
+      '<rect x="1" y="2" width="5" height="4" fill="#E84B35"/><rect x="7" y="2" width="5" height="4" fill="#E84B35"/>' +
+      '<rect x="6" y="3" width="1" height="3" fill="#E84B35"/><rect x="2" y="6" width="9" height="1" fill="#D13622"/>' +
+      '<rect x="3" y="7" width="7" height="1" fill="#D13622"/><rect x="4" y="8" width="5" height="1" fill="#B52718"/>' +
+      '<rect x="5" y="9" width="3" height="1" fill="#B52718"/><rect x="2" y="2" width="2" height="1" fill="#FFB8A8"/>' +
+      '<rect x="2" y="3" width="1" height="1" fill="#FFF3D4"/></svg>',
     plane:
-      '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M6 84c8 2 16-1 22-8s14-9 20-6" stroke="#1F2347" stroke-width="2.4" stroke-dasharray="4 5" fill="none" stroke-linecap="round"/><path d="M14 46 92 14 66 82 50 58z" fill="#FFFDF7" stroke="#1F2347" stroke-width="3" stroke-linejoin="round"/><path d="M50 58 92 14 42 64z" fill="#B5D0F0" stroke="#1F2347" stroke-width="3" stroke-linejoin="round"/><path d="M42 64 50 58l-2 12z" fill="#93A8EA" stroke="#1F2347" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+      '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' +
+      '<rect x="11" y="1" width="4" height="3" fill="#3E1D0C"/><rect x="8" y="3" width="6" height="4" fill="#3E1D0C"/>' +
+      '<rect x="4" y="5" width="9" height="4" fill="#3E1D0C"/><rect x="1" y="7" width="11" height="3" fill="#3E1D0C"/>' +
+      '<rect x="6" y="10" width="5" height="4" fill="#3E1D0C"/>' +
+      '<rect x="11" y="2" width="3" height="2" fill="#FFF3D4"/><rect x="8" y="4" width="5" height="2" fill="#FFF3D4"/>' +
+      '<rect x="3" y="7" width="8" height="2" fill="#FFF3D4"/><rect x="7" y="9" width="4" height="2" fill="#8CCDF5"/>' +
+      '<rect x="7" y="11" width="3" height="2" fill="#5BA6E0"/>' +
+      '<rect x="1" y="12" width="2" height="1" fill="#3E1D0C"/><rect x="4" y="13" width="2" height="1" fill="#3E1D0C"/></svg>',
     pencil:
-      '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g transform="rotate(-38 50 50)"><rect x="20" y="40" width="52" height="20" fill="#F4CF57" stroke="#1F2347" stroke-width="3"/><path d="M20 46.5h52M20 53.5h52" stroke="#C9A23B" stroke-width="2"/><path d="M72 40l18 10-18 10z" fill="#F7E3C0" stroke="#1F2347" stroke-width="3" stroke-linejoin="round"/><path d="M84 46.7 90 50l-6 3.3z" fill="#1F2347"/><rect x="8" y="40" width="12" height="20" rx="4" fill="#F3A98F" stroke="#1F2347" stroke-width="3"/></g><path d="M14 88c10-6 18 4 28-2" stroke="#1F2347" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".55"/></svg>',
+      '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' +
+      '<rect x="11" y="1" width="4" height="4" fill="#3E1D0C"/><rect x="9" y="3" width="4" height="4" fill="#3E1D0C"/>' +
+      '<rect x="7" y="5" width="4" height="4" fill="#3E1D0C"/><rect x="5" y="7" width="4" height="4" fill="#3E1D0C"/>' +
+      '<rect x="3" y="9" width="4" height="4" fill="#3E1D0C"/><rect x="1" y="11" width="4" height="4" fill="#3E1D0C"/>' +
+      '<rect x="12" y="2" width="2" height="2" fill="#F4A0B0"/><rect x="10" y="4" width="2" height="2" fill="#F5C531"/>' +
+      '<rect x="8" y="6" width="2" height="2" fill="#F5C531"/><rect x="6" y="8" width="2" height="2" fill="#E89D42"/>' +
+      '<rect x="4" y="10" width="2" height="2" fill="#FCE8BC"/><rect x="2" y="12" width="2" height="2" fill="#3E1D0C"/></svg>',
     stamp:
-      '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M14 10h72v80H14z" fill="#FFFDF7" stroke="#1F2347" stroke-width="3" stroke-dasharray="5 3.4"/><path d="M22 18h56v52H22z" fill="#F7C9BC"/><path d="M50 60S34 50 34 38c0-5 4-9 9-9 3 0 5.5 1.6 7 4 1.5-2.4 4-4 7-4 5 0 9 4 9 9 0 12-16 22-16 22z" fill="#E0533A" stroke="#1F2347" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 80h30" stroke="#1F2347" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><circle cx="72" cy="80" r="4" fill="none" stroke="#1F2347" stroke-width="2"/></svg>'
+      '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' +
+      '<rect x="1" y="2" width="14" height="12" fill="#3E1D0C"/><rect x="2" y="3" width="12" height="10" fill="#FFF3D4"/>' +
+      '<rect x="3" y="4" width="10" height="1" fill="#C77A28"/><rect x="4" y="5" width="2" height="1" fill="#C77A28"/>' +
+      '<rect x="10" y="5" width="2" height="1" fill="#C77A28"/><rect x="6" y="6" width="4" height="2" fill="#E84B35"/>' +
+      '<rect x="7" y="8" width="2" height="1" fill="#B52718"/><rect x="7" y="6" width="1" height="1" fill="#FFB8A8"/>' +
+      '<rect x="3" y="11" width="10" height="1" fill="#E8C68A"/></svg>'
   };
 
   /* ---------- helpers ---------- */
